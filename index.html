@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klagesaksystem – SpareBank 1 Sør-Norge</title>
+<style>
+:root{
+  --sb1-blue-1:#00467A;--sb1-blue-4:#BFD1DE;--sb1-blue-pale:#e8f1f7;
+  --sb1-gray-1:#808285;--sb1-gray-2:#BCBEC0;--sb1-gray-3:#DCDDDE;--sb1-gray-4:#F1F2F2;
+  --sb1-warm:#F7F5F4;--sb1-white:#FFFFFF;--sb1-red:#CC2229;
+  --primary:#00467A;--primary-hover:#003660;--primary-light:#e8f1f7;
+  --border:#DCDDDE;--border-mid:#BCBEC0;--bg:#F7F5F4;--text:#000;--text-muted:#808285;
+  --radius:4px;--radius-lg:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:15px;color:var(--text);background:var(--bg);min-height:100vh;line-height:1.5}
+
+.topbar{background:var(--primary);display:flex;align-items:center;padding:0 24px;height:60px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,70,122,.3);gap:12px}
+.topbar-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:36px;height:36px;flex-shrink:0}
+.brand-name{color:#fff;font-size:16px;font-weight:700;white-space:nowrap}
+.brand-sub{color:rgba(255,255,255,.6);font-size:13px;white-space:nowrap}
+.topbar-middle{flex:1}
+.topbar-user{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.topbar-user label{font-size:13px;color:rgba(255,255,255,.75);font-weight:600;white-space:nowrap}
+.topbar-user select{padding:5px 10px;border-radius:var(--radius);border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.topbar-user select option{background:var(--primary);color:#fff}
+nav{display:flex;gap:2px;flex-shrink:0;margin-left:12px}
+nav button{font-family:inherit;font-size:14px;padding:6px 14px;border-radius:var(--radius);border:none;background:transparent;color:rgba(255,255,255,.75);cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.15);color:#fff}
+nav button.active{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+
+.content{padding:24px 28px;max-width:1140px;margin:0 auto}
+
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.metric{background:var(--sb1-white);border-radius:var(--radius-lg);border:1px solid var(--border);padding:16px 18px;cursor:pointer;transition:box-shadow .15s}
+.metric:hover{box-shadow:0 2px 10px rgba(0,70,122,.15)}
+.metric .label{font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.metric .val{font-size:28px;font-weight:700}
+.metric.m-blue .val{color:var(--primary)}
+.metric.m-red  .val{color:var(--sb1-red)}
+.metric.m-grey .val{color:var(--sb1-gray-1)}
+.metric.m-mention{border-left:3px solid #FFC46B}
+.metric.m-mention .val{color:#7a4800}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-header h2{font-size:16px;font-weight:700}
+
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--sb1-white);border:1.5px solid var(--border-mid);border-radius:var(--radius);padding:7px 16px;font-size:14px;color:var(--text)}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);border:1.5px solid var(--primary);border-radius:var(--radius);padding:7px 18px;font-size:14px;color:#fff;font-weight:700}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-sm{padding:5px 12px;font-size:13px}
+
+.table-wrap{background:var(--sb1-white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead{background:var(--primary)}
+th{text-align:left;padding:10px 14px;color:#fff;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
+th:hover{background:var(--primary-hover)}
+td{padding:10px 14px;border-bottom:1px solid var(--sb1-gray-4);vertical-align:middle}
+tr:last-child td{border:none}
+tr.clickable:hover td{background:var(--primary-light);cursor:pointer}
+
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700}
+.badge.ny{background:#e8f1f7;color:#00467A}
+.badge.arbeid{background:#e0f0e8;color:#1a5530}
+.badge.venter-ansatt,.badge.venter-kunde,.badge.venter-andre{background:#fff3de;color:#7a4800}
+.badge.lost{background:#d6f0de;color:#1a5530}
+.badge.lukket{background:#F1F2F2;color:#808285}
+
+.card{background:var(--sb1-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.card h3{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--sb1-blue-4)}
+
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:13px;color:var(--text-muted);margin-bottom:5px;font-weight:700}
+.form-row input,.form-row select,.form-row textarea,input.field,select.field,textarea.field{
+  width:100%;padding:9px 12px;border:1.5px solid var(--border-mid);border-radius:var(--radius);
+  font-size:14px;font-family:inherit;color:var(--text);background:var(--sb1-white)}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus,
+input.field:focus,select.field:focus,textarea.field:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,70,122,.12)}
+.form-row textarea,textarea.field{min-height:80px;resize:vertical}
+.form-row.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input[readonly]{background:var(--bg)!important;color:var(--text-muted)}
+
+.mention-wrap{position:relative}
+.mention-dropdown{position:absolute;bottom:calc(100% + 4px);left:0;right:0;background:var(--sb1-white);border:1.5px solid var(--primary);border-radius:var(--radius-lg);box-shadow:0 4px 16px rgba(0,70,122,.18);z-index:50;overflow:hidden;display:none}
+.mention-dropdown.open{display:block}
+.mention-item{padding:9px 14px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.mention-item:hover,.mention-item.sel{background:var(--primary-light)}
+.mention-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mention-hl{color:var(--primary);font-weight:700}
+.mention-tag{display:inline-block;background:var(--primary-light);color:var(--primary);border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700;border:1px solid var(--sb1-blue-4)}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--sb1-white);border-radius:var(--radius-lg);padding:28px;width:600px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,70,122,.2)}
+.modal h2{font-size:18px;font-weight:700;color:var(--primary);margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid var(--sb1-blue-4)}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--sb1-gray-4)}
+
+.page{display:none}.page.active{display:block}
+.detail-layout{display:grid;grid-template-columns:1fr 310px;gap:16px;align-items:start}
+.sak-banner{background:var(--primary);color:#fff;border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:18px;display:flex;align-items:flex-start;justify-content:space-between}
+.sak-nr{font-size:12px;opacity:.65;margin-bottom:4px;font-weight:700}
+.sak-title{font-size:20px;font-weight:700}
+.sak-kat{font-size:13px;margin-top:5px;opacity:.75}
+.status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.status-label{font-size:11px;opacity:.65;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+select.status-sel{padding:6px 14px;border-radius:20px;border:2px solid rgba(255,255,255,.4);font-size:13px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;-webkit-appearance:none}
+select.status-sel option{background:var(--primary);color:#fff}
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--primary);cursor:pointer;margin-bottom:14px;font-weight:700}
+.back-btn:hover{text-decoration:underline}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--primary-light);border:1px solid var(--sb1-blue-4);color:var(--primary);display:flex;align-items:center;gap:5px;font-weight:600}
+.chip .rm{cursor:pointer;opacity:.6;font-size:11px}.chip .rm:hover{opacity:1;color:var(--sb1-red)}
+.log-entry{padding:11px 0;border-bottom:1px solid var(--sb1-gray-4)}.log-entry:last-child{border:none}
+.log-meta{font-size:11px;color:var(--text-muted);margin-bottom:3px;font-weight:700}
+.log-text{font-size:13px}
+.ansatte-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ansatt-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--sb1-white);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.av-name{font-size:14px;font-weight:600}
+.av-role{font-size:12px;color:var(--text-muted)}
+
+.filterbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filterbar input,.filterbar select{padding:8px 12px;border:1.5px solid var(--border-mid);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--text);background:var(--sb1-white)}
+.filterbar input[type=text]{flex:1;min-width:160px}
+.filterbar input[type=date]{min-width:140px}
+.filterbar input:focus,.filterbar select:focus{outline:none;border-color:var(--primary)}
+.filterbar label{font-size:12px;color:var(--text-muted);font-weight:700;align-self:center;white-space:nowrap}
+.empty{font-size:13px;color:#aaa;padding:6px 0}
+.sort-arrow{margin-left:4px;opacity:.7;font-size:10px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="logo-mark">
+      <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+        <circle cx="18" cy="18" r="18" fill="#CC2229"/>
+        <text x="18" y="26" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#ffffff">1</text>
+      </svg>
+    </div>
+    <span class="brand-name">SpareBank 1 Sør-Norge</span>
+    <span class="brand-sub">/ Klagesaksystem</span>
+  </div>
+  <div class="topbar-middle"></div>
+  <div class="topbar-user">
+    <label for="bruker-valg">Innlogget som:</label>
+    <select id="bruker-valg" onchange="byttBruker()"></select>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('saker',this)">Alle saker</button>
+    <button onclick="showPage('ansatte',this)">Ansatte</button>
+  </nav>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="metrics" id="metrics"></div>
+    <div class="section-header">
+      <h2 id="dash-table-title">Nye og aktive saker</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-sm" id="mine-btn" onclick="toggleMineSaker()">Mine saker</button>
+        <button class="btn btn-sm" id="alle-btn" onclick="visAlleSaker()" style="display:none">Vis alle</button>
+        <button class="btn-primary" onclick="openNySak()">+ Ny sak</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="sorter('id')">Saksnr. <span class="sort-arrow" id="s-id"></span></th>
+          <th>Tittel</th>
+          <th>Kategori</th>
+          <th>Status</th>
+          <th>Ansvarlig</th>
+          <th onclick="sorter('dato')">Dato <span class="sort-arrow" id="s-dato"></span></th>
+        </tr></thead>
+        <tbody id="dash-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ALLE SAKER -->
+  <div id="page-saker" class="page">
+    <div class="section-header">
+      <h2>Alle saker</h2>
+      <button class="btn-primary" onclick="openNySak()">+ Ny sak</button>
+    </div>
+    <div class="filterbar">
+      <input type="text" id="filter-text" placeholder="Søk på tittel eller saksnr..." oninput="renderSakerTable()">
+      <select id="filter-status" onchange="renderSakerTable()">
+        <option value="">Alle statuser</option>
+        <option>Ny</option><option>Under arbeid</option><option>Venter på svar fra ansatt</option>
+        <option>Venter på svar fra kunde</option><option>Venter på andre</option><option>Løst</option><option>Lukket</option>
+      </select>
+      <label>Fra:</label>
+      <input type="date" id="filter-fra" onchange="renderSakerTable()">
+      <label>Til:</label>
+      <input type="date" id="filter-til" onchange="renderSakerTable()">
+      <button class="btn btn-sm" onclick="nullstillDatoFilter()">Nullstill</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="sorterSaker('id')">Saksnr. <span class="sort-arrow" id="ss-id"></span></th>
+          <th>Tittel</th><th>Kategori</th><th>Status</th><th>Ansvarlig</th><th>Avdeling</th>
+          <th onclick="sorterSaker('dato')">Dato <span class="sort-arrow" id="ss-dato"></span></th>
+        </tr></thead>
+        <tbody id="saker-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANSATTE -->
+  <div id="page-ansatte" class="page">
+    <div class="section-header">
+      <h2>Ansatte</h2>
+      <button class="btn" onclick="openNyAnsatt()">+ Legg til ansatt</button>
+    </div>
+    <div class="ansatte-grid" id="ansatte-grid"></div>
+  </div>
+
+  <!-- SAK DETALJ -->
+  <div id="page-sak" class="page">
+    <span class="back-btn" onclick="goBack()">&#8592; Tilbake</span>
+    <div class="sak-banner">
+      <div>
+        <div class="sak-nr" id="d-saksnr"></div>
+        <div class="sak-title" id="d-title"></div>
+        <div class="sak-kat" id="d-kat"></div>
+      </div>
+      <div class="status-wrap">
+        <div class="status-label">Status</div>
+        <select class="status-sel" id="d-status" onchange="oppdaterStatus()"></select>
+      </div>
+    </div>
+    <div class="detail-layout">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Beskrivelse / notat</h3>
+          <div class="mention-wrap">
+            <textarea class="field" id="d-notat" placeholder="Beskriv klagen her… Bruk @navn for å varsle en ansatt" style="min-height:110px;width:100%" oninput="sjekkMention(this,'drop-notat')" onkeydown="mentionKey(event,'drop-notat')"></textarea>
+            <div class="mention-dropdown" id="drop-notat"></div>
+          </div>
+          <div style="margin-top:10px;text-align:right"><button class="btn btn-sm" onclick="lagreNotat()">Lagre notat</button></div>
+        </div>
+        <div class="card">
+          <h3>Kommentarlogg</h3>
+          <div id="d-log"></div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--sb1-gray-4)">
+            <div class="mention-wrap">
+              <textarea class="field" id="ny-komm" placeholder="Skriv kommentar… Bruk @navn for å varsle en ansatt" style="width:100%;min-height:64px" oninput="sjekkMention(this,'drop-komm')" onkeydown="mentionKey(event,'drop-komm')"></textarea>
+              <div class="mention-dropdown" id="drop-komm"></div>
+            </div>
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:flex-end;gap:10px">
+              <select class="field" id="komm-hvem" style="width:auto;padding:6px 10px"></select>
+              <button class="btn btn-sm" onclick="leggTilKommentar()">Legg til kommentar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Saksinformasjon</h3>
+          <div class="form-row">
+            <label>Sakseier</label>
+            <select class="field" id="d-eier" onchange="oppdaterEier()" style="width:100%"></select>
+          </div>
+          <div class="form-row">
+            <label>Avdeling (kunde)</label>
+            <input class="field" id="d-avd" placeholder="Avdelingsnavn" oninput="oppdaterAvd()">
+          </div>
+        </div>
+        <div class="card">
+          <h3>Involverte</h3>
+          <div class="chip-row" id="d-involverte"></div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <select class="field" id="legg-inv" style="flex:1;padding:6px 8px"></select>
+            <button class="btn btn-sm" onclick="leggTilInvolvert()">Legg til</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: NY SAK -->
+<div class="modal-bg" id="modal-sak">
+  <div class="modal">
+    <h2>Registrer ny sak</h2>
+    <div class="form-row two">
+      <div><label>Saksnummer</label><input id="f-saksnr" readonly></div>
+      <div><label>Dato</label><input id="f-dato" readonly></div>
+    </div>
+    <div class="form-row"><label>Tittel *</label><input id="f-tittel" placeholder="Kort beskrivelse av klagen"></div>
+    <div class="form-row two">
+      <div>
+        <label>Kategori</label>
+        <select id="f-kat" onchange="oppdaterUnderkat()">
+          <option value="">Velg kategori</option>
+          <option>Produkt</option><option>Faktura</option><option>Service</option><option>Levering</option><option>Annet</option>
+        </select>
+      </div>
+      <div><label>Underkategori</label><select id="f-underkat"><option value="">Velg underkategori</option></select></div>
+    </div>
+    <div class="form-row two">
+      <div><label>Ansvarlig saksbehandler</label><select id="f-ansvarlig"></select></div>
+      <div><label>Avdeling (kunde)</label><input id="f-avdeling" placeholder="Avdelingsnavn"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="lukkModal()">Avbryt</button>
+      <button class="btn-primary" onclick="lagreSak()">Opprett sak</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NY ANSATT -->
+<div class="modal-bg" id="modal-ansatt">
+  <div class="modal">
+    <h2>Legg til ansatt</h2>
+    <div class="form-row two">
+      <div><label>Fornavn *</label><input id="a-fornavn"></div>
+      <div><label>Etternavn *</label><input id="a-etternavn"></div>
+    </div>
+    <div class="form-row"><label>Stilling</label><input id="a-stilling" placeholder="F.eks. Saksbehandler"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="lukkModal()">Avbryt</button>
+      <button class="btn-primary" onclick="lagreAnsatt()">Legg til</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const UNDER={Produkt:['Kvalitet','Leveranse','Defekt','Feil produkt'],Faktura:['Feil beløp','Dobbeltfaktura','Manglende faktura','Annet'],Service:['Responstid','Atferd','Teknisk support','Annet'],Levering:['Forsinket','Feil vare','Skadet vare','Manglende vare'],Annet:[]};
+const STATUSER=['Ny','Under arbeid','Venter på svar fra ansatt','Venter på svar fra kunde','Venter på andre','Løst','Lukket'];
+const BADGE={'Ny':'ny','Under arbeid':'arbeid','Venter på svar fra ansatt':'venter-ansatt','Venter på svar fra kunde':'venter-kunde','Venter på andre':'venter-andre','Løst':'lost','Lukket':'lukket'};
+
+// ── Persistens ──
+function lagre(){localStorage.setItem('sb1_saker',JSON.stringify(saker));localStorage.setItem('sb1_ansatte',JSON.stringify(ansatte));localStorage.setItem('sb1_teller',sakTeller)}
+function last(){
+  try{saker=JSON.parse(localStorage.getItem('sb1_saker'))||saker}catch(e){}
+  try{ansatte=JSON.parse(localStorage.getItem('sb1_ansatte'))||ansatte}catch(e){}
+  sakTeller=parseInt(localStorage.getItem('sb1_teller'))||sakTeller;
+}
+
+// Saker har nå: venterpaSvar = { [ansattNavn]: true/false }
+let saker=[
+  {id:'SAK-001',tittel:'Feil beløp på faktura',kat:'Faktura',underkat:'Feil beløp',status:'Ny',eier:'Kari Holm',avd:'Økonomiavdelingen',involverte:[],notat:'',venterpaSvar:{},logg:[{hvem:'System',tid:'2024-06-01 08:00',tekst:'Sak opprettet'}],dato:'2024-06-01'},
+  {id:'SAK-002',tittel:'Skadet produkt mottatt',kat:'Levering',underkat:'Skadet vare',status:'Under arbeid',eier:'Ole Berg',avd:'Varemottak',involverte:['Kari Holm'],notat:'',venterpaSvar:{},logg:[{hvem:'System',tid:'2024-06-02 09:15',tekst:'Sak opprettet'},{hvem:'Ole Berg',tid:'2024-06-02 10:30',tekst:'Kontaktet transportør for undersøkelse.'}],dato:'2024-06-02'},
+  {id:'SAK-003',tittel:'Lang ventetid på support',kat:'Service',underkat:'Responstid',status:'Venter på svar fra kunde',eier:'Kari Holm',avd:'IT',involverte:[],notat:'',venterpaSvar:{},logg:[{hvem:'System',tid:'2024-06-03 11:00',tekst:'Sak opprettet'}],dato:'2024-06-03'}
+];
+let ansatte=[
+  {id:'a1',navn:'Kari Holm',stilling:'Saksbehandler'},
+  {id:'a2',navn:'Ole Berg',stilling:'Saksbehandler'},
+  {id:'a3',navn:'Lise Dahl',stilling:'Avdelingsleder'},
+  {id:'a4',navn:'Tor Moen',stilling:'Kundeservice'}
+];
+let sakTeller=4,aktivSak=null,forrigeSide='dashboard',aktivFilter=null,visMine=false;
+let sortKol='dato',sortDir=-1,sortKolS='dato',sortDirS=-1;
+let mentionIdx=-1;
+
+last();
+// Migrer gamle saker uten venterpaSvar
+saker=saker.map(s=>({...s,venterpaSvar:s.venterpaSvar||{}}));
+populerBrukerValg();
+renderDashboard();
+
+function S(n){return String(n).padStart(2,'0')}
+function datoNaa(){const d=new Date();return d.getFullYear()+'-'+S(d.getMonth()+1)+'-'+S(d.getDate())}
+function tidNaa(){const d=new Date();return datoNaa()+' '+S(d.getHours())+':'+S(d.getMinutes())}
+function initials(n){return n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2)}
+function innlogget(){return document.getElementById('bruker-valg').value}
+
+function populerBrukerValg(){
+  const sel=document.getElementById('bruker-valg'),g=sel.value;
+  sel.innerHTML=ansatte.map(a=>`<option${a.navn===g?' selected':''}>${a.navn}</option>`).join('');
+}
+function byttBruker(){visMine=false;aktivFilter=null;renderDashboard()}
+
+// ── Sortering dashboard ──
+function sorter(kol){
+  if(sortKol===kol)sortDir*=-1;else{sortKol=kol;sortDir=-1}
+  oppdaterSortPiler('s-id','s-dato');
+  renderDashListOnly();
+}
+function sorterSaker(kol){
+  if(sortKolS===kol)sortDirS*=-1;else{sortKolS=kol;sortDirS=-1}
+  oppdaterSortPiler('ss-id','ss-dato',true);
+  renderSakerTable();
+}
+function oppdaterSortPiler(idEl,datoEl,erSaker=false){
+  const kol=erSaker?sortKolS:sortKol,dir=erSaker?sortDirS:sortDir;
+  document.getElementById(idEl).textContent=kol==='id'?(dir===1?'▲':'▼'):'';
+  document.getElementById(datoEl).textContent=kol==='dato'?(dir===1?'▲':'▼'):'';
+}
+function applySorter(arr,kol,dir){
+  return [...arr].sort((a,b)=>{
+    const va=a[kol]||'',vb=b[kol]||'';
+    return va<vb?-dir:va>vb?dir:0;
+  });
+}
+
+// ── Datofilter ──
+function nullstillDatoFilter(){
+  document.getElementById('filter-fra').value='';
+  document.getElementById('filter-til').value='';
+  renderSakerTable();
+}
+
+// ── @mention ──
+function getMentionQ(ta){
+  const before=ta.value.slice(0,ta.selectionStart);
+  const m=before.match(/@([\wæøåÆØÅ ]*)$/);
+  return m?m[1]:null;
+}
+function sjekkMention(ta,dropId){
+  const q=getMentionQ(ta);
+  const drop=document.getElementById(dropId);
+  if(q===null){drop.classList.remove('open');drop.innerHTML='';mentionIdx=-1;return}
+  const ql=q.toLowerCase();
+  const treff=ansatte.filter(a=>a.navn.toLowerCase().includes(ql));
+  if(!treff.length){drop.classList.remove('open');mentionIdx=-1;return}
+  drop.innerHTML=treff.map(a=>{
+    const hl=a.navn.replace(new RegExp('('+ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<span class="mention-hl">$1</span>');
+    return`<div class="mention-item" data-navn="${a.navn}" onmousedown="velgMention(event,'${a.navn}','${ta.id}','${dropId}')"><div class="mention-avatar">${initials(a.navn)}</div><span>${hl}</span></div>`;
+  }).join('');
+  mentionIdx=-1;drop.classList.add('open');
+}
+function mentionKey(e,dropId){
+  const drop=document.getElementById(dropId);
+  if(!drop.classList.contains('open'))return;
+  const items=drop.querySelectorAll('.mention-item');
+  if(e.key==='ArrowDown'){e.preventDefault();mentionIdx=Math.min(mentionIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('sel',i===mentionIdx))}
+  else if(e.key==='ArrowUp'){e.preventDefault();mentionIdx=Math.max(mentionIdx-1,0);items.forEach((it,i)=>it.classList.toggle('sel',i===mentionIdx))}
+  else if(e.key==='Enter'&&mentionIdx>=0){e.preventDefault();velgMention(null,items[mentionIdx].dataset.navn,e.target.id,dropId)}
+  else if(e.key==='Escape'){drop.classList.remove('open');mentionIdx=-1}
+}
+function velgMention(e,navn,taId,dropId){
+  if(e)e.preventDefault();
+  const ta=document.getElementById(taId);
+  const pos=ta.selectionStart,before=ta.value.slice(0,pos),after=ta.value.slice(pos);
+  const replaced=before.replace(/@([\wæøåÆØÅ ]*)$/,'@'+navn+' ');
+  ta.value=replaced+after;
+  ta.focus();ta.selectionStart=ta.selectionEnd=replaced.length;
+  document.getElementById(dropId).classList.remove('open');mentionIdx=-1;
+}
+document.addEventListener('click',()=>{document.querySelectorAll('.mention-dropdown').forEach(d=>d.classList.remove('open'));mentionIdx=-1});
+
+// ── Trekk ut @mentions og oppdater venterpaSvar ──
+function trekkMentions(tekst){
+  // Finn alle @Fornavn Etternavn og @Fornavn i teksten
+  const funnet=new Set();
+  ansatte.forEach(a=>{
+    // Sjekk om ansattens fulle navn er nevnt etter @
+    if(tekst.includes('@'+a.navn)) funnet.add(a.navn);
+    // Sjekk også fornavn alene
+    const fornavn=a.navn.split(' ')[0];
+    if(tekst.includes('@'+fornavn)){
+      // Legg til fullt navn
+      funnet.add(a.navn);
+    }
+  });
+  return [...funnet];
+}
+function registrerMentions(sak,tekst,fraHvem){
+  if(!sak.venterpaSvar)sak.venterpaSvar={};
+  const nevnte=trekkMentions(tekst);
+  nevnte.forEach(navn=>{
+    if(navn!==fraHvem){
+      sak.venterpaSvar[navn]=true;
+    }
+  });
+}
+function registrerSvar(sak,fraHvem){
+  if(sak.venterpaSvar&&sak.venterpaSvar[fraHvem]){
+    delete sak.venterpaSvar[fraHvem];
+  }
+}
+
+function antallVenterPaSvarFraMeg(){
+  const meg=innlogget();
+  return saker.filter(s=>s.venterpaSvar&&s.venterpaSvar[meg]===true).length;
+}
+
+function formaterMedMentions(tekst){
+  let ut=tekst;
+  ansatte.forEach(a=>{
+    // Erstatt @Fullt Navn
+    ut=ut.split('@'+a.navn).join(`<span class="mention-tag">@${a.navn}</span>`);
+    // Erstatt @Fornavn (kun hvis ikke allerede erstattet)
+    const fornavn=a.navn.split(' ')[0];
+    ut=ut.split('@'+fornavn+' ').join(`<span class="mention-tag">@${fornavn}</span> `);
+  });
+  return ut;
+}
+
+// ── Dashboard render ──
+function renderDashboard(){
+  const c={};STATUSER.forEach(s=>c[s]=0);saker.forEach(s=>c[s.status]=(c[s.status]||0)+1);
+  const venter=(c['Venter på svar fra ansatt']||0)+(c['Venter på svar fra kunde']||0)+(c['Venter på andre']||0);
+  const ferdig=(c['Løst']||0)+(c['Lukket']||0);
+  const mineMentions=antallVenterPaSvarFraMeg();
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric m-blue" onclick="filterKortKlikk('ny')"><div class="label">Nye saker</div><div class="val">${c['Ny']||0}</div></div>
+    <div class="metric m-blue" onclick="filterKortKlikk('arbeid')"><div class="label">Under arbeid</div><div class="val">${c['Under arbeid']||0}</div></div>
+    <div class="metric m-red"  onclick="filterKortKlikk('venter')"><div class="label">Venter på svar</div><div class="val">${venter}</div></div>
+    <div class="metric m-grey" onclick="filterKortKlikk('ferdig')"><div class="label">Løst / Lukket</div><div class="val">${ferdig}</div></div>
+    <div class="metric m-mention" onclick="filterKortKlikk('mention')" title="Saker der noen venter svar fra deg via @mention">
+      <div class="label">Venter svar av deg</div><div class="val">${mineMentions}</div>
+    </div>`;
+  aktivFilter=null;visMine=false;
+  document.getElementById('dash-table-title').textContent='Nye og aktive saker';
+  document.getElementById('mine-btn').textContent='Mine saker';
+  document.getElementById('alle-btn').style.display='none';
+  oppdaterSortPiler('s-id','s-dato');
+  renderDashListOnly();
+}
+
+function filterKortKlikk(type){
+  aktivFilter=type;visMine=false;
+  document.getElementById('mine-btn').textContent='Mine saker';
+  const titler={ny:'Nye saker',arbeid:'Under arbeid',venter:'Venter på svar',ferdig:'Løst og lukkede saker',mention:'Venter svar av deg – @'+innlogget()};
+  document.getElementById('dash-table-title').textContent=titler[type]||'Saker';
+  document.getElementById('alle-btn').style.display='inline-block';
+  renderDashListOnly();
+}
+
+function getDashSaker(){
+  const meg=innlogget();
+  let fil=saker;
+  if(aktivFilter==='ny') fil=saker.filter(s=>s.status==='Ny');
+  else if(aktivFilter==='arbeid') fil=saker.filter(s=>s.status==='Under arbeid');
+  else if(aktivFilter==='venter') fil=saker.filter(s=>['Venter på svar fra ansatt','Venter på svar fra kunde','Venter på andre'].includes(s.status));
+  else if(aktivFilter==='ferdig') fil=saker.filter(s=>['Løst','Lukket'].includes(s.status));
+  else if(aktivFilter==='mention') fil=saker.filter(s=>s.venterpaSvar&&s.venterpaSvar[meg]===true);
+  else fil=saker.filter(s=>!['Løst','Lukket'].includes(s.status));
+  if(visMine) fil=fil.filter(s=>s.eier===meg||s.involverte.includes(meg));
+  return applySorter(fil,sortKol,sortDir);
+}
+
+function renderDashListOnly(){
+  const fil=getDashSaker();
+  document.getElementById('dash-tbody').innerHTML=fil.map(s=>`<tr class="clickable" onclick="aapneSak('${s.id}','dashboard')">
+    <td><strong style="color:var(--primary)">${s.id}</strong></td><td>${s.tittel}</td>
+    <td>${s.kat}${s.underkat?' / '+s.underkat:''}</td>
+    <td><span class="badge ${BADGE[s.status]}">${s.status}</span></td>
+    <td>${s.eier}</td><td>${s.dato}</td></tr>`).join('')
+    ||'<tr><td colspan="6" style="color:#aaa;text-align:center;padding:24px">Ingen saker</td></tr>';
+}
+
+function toggleMineSaker(){
+  visMine=!visMine;
+  document.getElementById('mine-btn').textContent=visMine?'Alle saker':'Mine saker';
+  document.getElementById('alle-btn').style.display=visMine||aktivFilter?'inline-block':'none';
+  renderDashListOnly();
+}
+function visAlleSaker(){aktivFilter=null;visMine=false;document.getElementById('mine-btn').textContent='Mine saker';renderDashboard()}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='dashboard'){aktivFilter=null;visMine=false;renderDashboard()}
+  if(id==='saker')renderSakerTable();
+  if(id==='ansatte')renderAnsatte();
+}
+
+function renderSakerTable(){
+  const q=(document.getElementById('filter-text').value||'').toLowerCase();
+  const st=document.getElementById('filter-status').value;
+  const fra=document.getElementById('filter-fra').value;
+  const til=document.getElementById('filter-til').value;
+  let fil=saker.filter(s=>{
+    if(q&&!s.id.toLowerCase().includes(q)&&!s.tittel.toLowerCase().includes(q))return false;
+    if(st&&s.status!==st)return false;
+    if(fra&&s.dato<fra)return false;
+    if(til&&s.dato>til)return false;
+    return true;
+  });
+  fil=applySorter(fil,sortKolS,sortDirS);
+  document.getElementById('saker-tbody').innerHTML=fil.map(s=>`<tr class="clickable" onclick="aapneSak('${s.id}','saker')">
+    <td><strong style="color:var(--primary)">${s.id}</strong></td><td>${s.tittel}</td>
+    <td>${s.kat}${s.underkat?' / '+s.underkat:''}</td>
+    <td><span class="badge ${BADGE[s.status]}">${s.status}</span></td>
+    <td>${s.eier}</td><td>${s.avd||'–'}</td><td>${s.dato}</td></tr>`).join('')
+    ||'<tr><td colspan="7" style="color:#aaa;text-align:center;padding:24px">Ingen saker funnet</td></tr>';
+}
+
+function renderAnsatte(){
+  document.getElementById('ansatte-grid').innerHTML=ansatte.map(a=>`<div class="ansatt-card">
+    <div class="avatar">${initials(a.navn)}</div>
+    <div><div class="av-name">${a.navn}</div><div class="av-role">${a.stilling}</div></div>
+  </div>`).join('');
+}
+
+function aapneSak(id,fra){
+  forrigeSide=fra;aktivSak=saker.find(s=>s.id===id);
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-sak').classList.add('active');
+  renderSakDetalj();
+}
+
+function renderSakDetalj(){
+  const s=aktivSak;
+  document.getElementById('d-saksnr').textContent=s.id+' · '+s.dato;
+  document.getElementById('d-title').textContent=s.tittel;
+  document.getElementById('d-kat').textContent=s.kat+(s.underkat?' / '+s.underkat:'');
+  document.getElementById('d-notat').value=s.notat;
+  document.getElementById('d-status').innerHTML=STATUSER.map(st=>`<option${s.status===st?' selected':''}>${st}</option>`).join('');
+  document.getElementById('d-eier').innerHTML=ansatte.map(a=>`<option${s.eier===a.navn?' selected':''}>${a.navn}</option>`).join('');
+  document.getElementById('d-avd').value=s.avd||'';
+  const inv=document.getElementById('d-involverte');
+  inv.innerHTML=s.involverte.length
+    ?s.involverte.map(i=>`<span class="chip">${i}<span class="rm" onclick="fjernInvolvert('${i}')">&#10005;</span></span>`).join('')
+    :'<span class="empty">Ingen lagt til</span>';
+  document.getElementById('legg-inv').innerHTML=ansatte.filter(a=>!s.involverte.includes(a.navn)&&a.navn!==s.eier).map(a=>`<option>${a.navn}</option>`).join('');
+  const meg=innlogget();
+  document.getElementById('komm-hvem').innerHTML=ansatte.map(a=>`<option${a.navn===meg?' selected':''}>${a.navn}</option>`).join('');
+  renderLogg();
+}
+
+function renderLogg(){
+  document.getElementById('d-log').innerHTML=aktivSak.logg.slice().reverse().map(l=>`<div class="log-entry">
+    <div class="log-meta">${l.hvem} &middot; ${l.tid}</div>
+    <div class="log-text">${formaterMedMentions(l.tekst)}</div>
+  </div>`).join('')||'<span class="empty">Ingen kommentarer ennå</span>';
+}
+
+function goBack(){
+  const btns=document.querySelectorAll('nav button');
+  showPage(forrigeSide,forrigeSide==='saker'?btns[1]:btns[0]);
+}
+
+function oppdaterStatus(){
+  const ny=document.getElementById('d-status').value;
+  if(ny!==aktivSak.status){const g=aktivSak.status;aktivSak.status=ny;loggfør('System','Status endret fra "'+g+'" til "'+ny+'"');lagre()}
+}
+function oppdaterEier(){aktivSak.eier=document.getElementById('d-eier').value;lagre()}
+function oppdaterAvd(){aktivSak.avd=document.getElementById('d-avd').value;lagre()}
+
+function lagreNotat(){
+  const tekst=document.getElementById('d-notat').value;
+  const fra=innlogget();
+  aktivSak.notat=tekst;
+  registrerMentions(aktivSak,tekst,fra);
+  // Når denne personen skriver, fjernes de selv fra venterlisten (de svarte)
+  registrerSvar(aktivSak,fra);
+  loggfør(fra,'Notat lagret: '+tekst);
+  lagre();renderDashboard();
+}
+
+function leggTilInvolvert(){
+  const v=document.getElementById('legg-inv').value;
+  if(v&&!aktivSak.involverte.includes(v)){aktivSak.involverte.push(v);loggfør(innlogget(),v+' lagt til som involvert');lagre();renderSakDetalj()}
+}
+function fjernInvolvert(n){aktivSak.involverte=aktivSak.involverte.filter(x=>x!==n);lagre();renderSakDetalj()}
+
+function leggTilKommentar(){
+  const tekst=document.getElementById('ny-komm').value.trim();
+  const hvem=innlogget();
+  if(!tekst)return;
+  // Den innloggede svarer – fjern dem fra venterlisten først
+  registrerSvar(aktivSak,hvem);
+  // Registrer nye mentions i kommentaren – de venter nå svar
+  registrerMentions(aktivSak,tekst,hvem);
+  loggfør(hvem,tekst);
+  document.getElementById('ny-komm').value='';
+  lagre();renderDashboard();renderLogg();
+}
+
+function loggfør(hvem,tekst){aktivSak.logg.push({hvem,tid:tidNaa(),tekst});renderLogg()}
+
+function openNySak(){
+  document.getElementById('f-saksnr').value='SAK-'+String(sakTeller).padStart(3,'0');
+  document.getElementById('f-dato').value=datoNaa();
+  ['f-tittel','f-avdeling'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-kat').value='';
+  document.getElementById('f-underkat').innerHTML='<option value="">Velg underkategori</option>';
+  document.getElementById('f-ansvarlig').innerHTML=ansatte.map(a=>`<option>${a.navn}</option>`).join('');
+  document.getElementById('modal-sak').classList.add('open');
+}
+function oppdaterUnderkat(){
+  const sub=UNDER[document.getElementById('f-kat').value]||[];
+  document.getElementById('f-underkat').innerHTML='<option value="">Velg underkategori</option>'+sub.map(u=>`<option>${u}</option>`).join('');
+}
+function lagreSak(){
+  const tittel=document.getElementById('f-tittel').value.trim();
+  if(!tittel){alert('Fyll inn tittel');return}
+  saker.unshift({
+    id:document.getElementById('f-saksnr').value,tittel,
+    kat:document.getElementById('f-kat').value||'Annet',
+    underkat:document.getElementById('f-underkat').value,
+    status:'Ny',eier:document.getElementById('f-ansvarlig').value,
+    avd:document.getElementById('f-avdeling').value,
+    involverte:[],notat:'',venterpaSvar:{},
+    logg:[{hvem:'System',tid:tidNaa(),tekst:'Sak opprettet'}],dato:datoNaa()
+  });
+  sakTeller++;lagre();lukkModal();renderDashboard();
+}
+function openNyAnsatt(){
+  ['a-fornavn','a-etternavn','a-stilling'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('modal-ansatt').classList.add('open');
+}
+function lagreAnsatt(){
+  const fn=document.getElementById('a-fornavn').value.trim();
+  const en=document.getElementById('a-etternavn').value.trim();
+  const st=document.getElementById('a-stilling').value.trim();
+  if(!fn||!en){alert('Fyll inn fornavn og etternavn');return}
+  ansatte.push({id:'a'+Date.now(),navn:fn+' '+en,stilling:st||'Ansatt'});
+  lagre();lukkModal();renderAnsatte();populerBrukerValg();
+}
+function lukkModal(){document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'))}
+document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)lukkModal()}));
+</script>
+</body>
+</html>
