@@ -8,7 +8,7 @@
 :root{
   --sb1-blue-1:#00467A;--sb1-blue-4:#BFD1DE;--sb1-blue-pale:#e8f1f7;
   --sb1-gray-1:#808285;--sb1-gray-2:#BCBEC0;--sb1-gray-3:#DCDDDE;--sb1-gray-4:#F1F2F2;
-  --sb1-warm:#F7F5F4;--sb1-white:#FFFFFF;--sb1-red:#CC2229;
+  --sb1-warm:#F7F5F4;--sb1-white:#FFFFFF;--sb1-red:#CC2229;--focus:#FFC46B;
   --primary:#00467A;--primary-hover:#003660;--primary-light:#e8f1f7;
   --border:#DCDDDE;--border-mid:#BCBEC0;--bg:#F7F5F4;--text:#000;--text-muted:#808285;
   --radius:4px;--radius-lg:8px;
@@ -131,10 +131,9 @@ select.status-sel option{background:var(--primary);color:#fff}
 .filterbar label{font-size:12px;color:var(--text-muted);font-weight:700;align-self:center;white-space:nowrap}
 .empty{font-size:13px;color:#aaa;padding:6px 0}
 .sort-arrow{margin-left:4px;opacity:.7;font-size:10px}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #FFC46B;outline-offset:2px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .metric:focus-visible{outline-color:var(--primary)}
-.work-list{margin-top:24px}
-.work-list td:last-child{font-weight:600;color:var(--primary)}
+.topbar button:focus-visible,.topbar select:focus-visible,.status-sel:focus-visible{outline-color:var(--focus)}
 .task-list{display:grid;gap:10px;margin-top:16px}
 .task-item{display:flex;align-items:flex-start;gap:14px;background:var(--sb1-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
 .task-item.completed{opacity:.7}
@@ -289,7 +288,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
         <div><label for="oppgave-frist">Frist</label><input id="oppgave-frist" type="date"></div>
       </div>
       <div class="form-row two">
-        <div><label for="oppgave-sak">Tilknyttet sak</label><select id="oppgave-sak" class="field"></select></div>
+        <div><label for="oppgave-sak">Tilknyttet sak *</label><select id="oppgave-sak" class="field" required></select></div>
         <div style="display:flex;align-items:flex-end"><button class="btn-primary" id="opprett-oppgave">Opprett oppgave</button></div>
       </div>
     </div>
@@ -481,6 +480,7 @@ saker=saker.map(s=>{
   return {...s,eierId,eier:navnForId(eierId)||s.eier||'',involverteIds,involverte:involverteIds.map(navnForId).filter(Boolean),frist:s.frist||'',prioritet:['Lav','Normal','Høy'].includes(s.prioritet)?s.prioritet:'Normal',venterpaSvar,logg};
 });
 oppgaver=oppgaver.map((o,i)=>({...o,id:o.id||`oppgave-${i+1}`,tekst:o.tekst||o.title||'',ansvarligId:o.ansvarligId||o.assigneeId||ansattIdForNavn(o.ansvarlig||''),frist:o.frist||'',status:o.status||'Åpen',sakId:o.sakId||'',mentions:o.mentions||trekkMentions(o.tekst||o.title||'')}));
+lagre();
 populerBrukerValg();
 renderDashboard();
 renderOppgaver();
@@ -529,6 +529,8 @@ function applySorter(arr,kol,dir){
 function nullstillDatoFilter(){
   document.getElementById('filter-fra').value='';
   document.getElementById('filter-til').value='';
+  document.getElementById('saker-filter-prioritet').value='';
+  document.getElementById('saker-filter-frist').value='';
   renderSakerTable();
 }
 
@@ -551,8 +553,7 @@ function sjekkMention(ta,dropId){
     const avatar=document.createElement('span');avatar.className='mention-avatar';avatar.textContent=initials(a.navn);
     const label=document.createElement('span');label.textContent=treff.filter(t=>t.navn===a.navn).length>1?`${a.navn} (${a.id})`:a.navn;
     item.append(avatar,label);
-    item.addEventListener('mousedown',e=>{e.preventDefault();velgMention(a.id,ta.id,dropId)});
-    item.addEventListener('click',()=>velgMention(a.id,ta.id,dropId));
+    item.addEventListener('click',e=>{e.preventDefault();velgMention(a.id,ta.id,dropId)});
     drop.append(item);
   });
   mentionIdx=-1;drop.classList.add('open');
@@ -590,10 +591,15 @@ function trekkMentions(tekst,valgte=[]){
   });
   ansatte.forEach(a=>{
     if(ansatte.filter(x=>x.navn===a.navn).length!==1)return;
-    const escaped=a.navn.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    if(new RegExp('(^|[^\\p{L}\\p{N}_])@'+escaped+'(?![\\p{L}\\p{N}_])','iu').test(text))funnet.add(a.id);
+    const first=a.navn.split(' ')[0];
+    const names=[a.navn,...(ansatte.filter(x=>x.navn.split(' ')[0]===first).length===1?[first]:[])];
+    if(names.some(name=>mentionExists(text,name)))funnet.add(a.id);
   });
   return [...funnet];
+}
+function mentionExists(text,name){
+  const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('(^|[^\\p{L}\\p{N}_])@'+escaped+'(?![\\p{L}\\p{N}_])','iu').test(text);
 }
 function registrerMentions(sak,tekst,fraId,valgte=[]){
   if(!sak.venterpaSvar)sak.venterpaSvar={};
@@ -615,7 +621,13 @@ function antallVenterPaSvarFraMeg(){
 }
 
 function appendMentionText(container,tekst,mentionIds=[]){
-  const text=String(tekst||''), ids=new Set([...mentionIds,...trekkMentions(text)]),names=[...ids].map(navnForId).filter(Boolean).sort((a,b)=>b.length-a.length);
+  const text=String(tekst||''), ids=new Set([...mentionIds,...trekkMentions(text)]),names=[];
+  [...ids].forEach(id=>{
+    const full=navnForId(id);if(!full)return;
+    names.push(full);
+    const first=full.split(' ')[0];if(ansatte.filter(a=>a.navn.split(' ')[0]===first).length===1)names.push(first);
+  });
+  names.sort((a,b)=>b.length-a.length);
   let cursor=0;
   while(cursor<text.length){
     let match=null;
@@ -723,7 +735,7 @@ function showPage(id,btn){
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if(btn)btn.classList.add('active');
-  if(id==='dashboard'){aktivFilter=null;visMine=false;renderDashboard()}
+  if(id==='dashboard')renderDashboard();
   if(id==='saker')renderSakerTable();
   if(id==='oppgaver'){renderOppgaver();populerOppgaveValg()}
   if(id==='ansatte')renderAnsatte();
@@ -843,10 +855,10 @@ function lagreNotat(){
 
 function leggTilInvolvert(){
   const id=document.getElementById('legg-inv').value,employee=ansattForId(id);
-  if(employee&&!aktivSak.involverteIds.includes(id)){aktivSak.involverteIds.push(id);aktivSak.involverte.push(employee.navn);loggfør(innlogget(),employee.navn+' lagt til som involvert');lagre();renderSakDetalj()}
+  if(employee&&!aktivSak.involverteIds.includes(id)){aktivSak.involverteIds.push(id);aktivSak.involverte=aktivSak.involverteIds.map(navnForId);loggfør(innlogget(),employee.navn+' lagt til som involvert');lagre();renderSakDetalj()}
 }
 function fjernInvolvert(id){
-  const employee=ansattForId(id);aktivSak.involverteIds=aktivSak.involverteIds.filter(x=>x!==id);aktivSak.involverte=aktivSak.involverte.filter(x=>x!==employee?.navn);
+  const employee=ansattForId(id);aktivSak.involverteIds=aktivSak.involverteIds.filter(x=>x!==id);aktivSak.involverte=aktivSak.involverteIds.map(navnForId);
   loggfør(innlogget(),(employee?.navn||'Ansatt')+' fjernet som involvert');lagre();renderSakDetalj();
 }
 
@@ -917,7 +929,7 @@ function populerOppgaveValg(){
   const owner=document.getElementById('oppgave-ansvarlig'),caseSelect=document.getElementById('oppgave-sak');
   const ownerValue=owner.value||innloggetId(),caseValue=caseSelect.value;
   owner.replaceChildren();ansatte.forEach(a=>addOption(owner,a.id,a.navn,a.id===ownerValue));
-  caseSelect.replaceChildren();addOption(caseSelect,'','Ingen sak');
+  caseSelect.replaceChildren();
   saker.forEach(s=>addOption(caseSelect,s.id,`${s.id} · ${s.tittel}`,s.id===caseValue));
 }
 function opprettOppgave(){
@@ -929,6 +941,11 @@ function opprettOppgave(){
     sakId:document.getElementById('oppgave-sak').value,
     mentions:trekkMentions(tekst,mentionIdsByField['oppgave-tekst']||[]),logg:[]
   };
+  if(!task.sakId){alert('Velg en sak for oppgaven');return}
+  if(task.sakId){
+    const sak=saker.find(s=>s.id===task.sakId);
+    if(sak)task.mentions=registrerMentions(sak,tekst,innloggetId(),mentionIdsByField['oppgave-tekst']||[]);
+  }
   oppgaver.unshift(task);loggOppgave(task,innlogget(),'Oppgave opprettet');lagre();
   document.getElementById('oppgave-tekst').value='';document.getElementById('oppgave-frist').value='';delete mentionIdsByField['oppgave-tekst'];
   renderOppgaver();renderDashboard();
@@ -936,7 +953,7 @@ function opprettOppgave(){
 function loggOppgave(task,hvem,tekst){
   const entry={hvem,tid:tidNaa(),tekst,mentions:[]};task.logg=task.logg||[];task.logg.push(entry);
   const sak=saker.find(s=>s.id===task.sakId);
-  if(sak){sak.logg=sak.logg||[];sak.logg.push({...entry,tekst:'Oppgave: '+tekst});if(aktivSak===sak)renderLogg()}
+  if(sak){sak.logg=sak.logg||[];sak.logg.push({...entry,tekst:'Oppgave «'+task.tekst+'»: '+tekst});if(aktivSak===sak)renderLogg()}
 }
 function renderOppgaver(){
   const list=document.getElementById('oppgave-liste');if(!list)return;
