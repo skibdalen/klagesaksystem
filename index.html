@@ -8,7 +8,7 @@
 :root{
   --sb1-blue-1:#00467A;--sb1-blue-4:#BFD1DE;--sb1-blue-pale:#e8f1f7;
   --sb1-gray-1:#808285;--sb1-gray-2:#BCBEC0;--sb1-gray-3:#DCDDDE;--sb1-gray-4:#F1F2F2;
-  --sb1-warm:#F7F5F4;--sb1-white:#FFFFFF;--sb1-red:#CC2229;
+  --sb1-warm:#F7F5F4;--sb1-white:#FFFFFF;--sb1-red:#CC2229;--focus:#FFC46B;
   --primary:#00467A;--primary-hover:#003660;--primary-light:#e8f1f7;
   --border:#DCDDDE;--border-mid:#BCBEC0;--bg:#F7F5F4;--text:#000;--text-muted:#808285;
   --radius:4px;--radius-lg:8px;
@@ -33,8 +33,8 @@ nav button.active{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
 
 .content{padding:24px 28px;max-width:1140px;margin:0 auto}
 
-.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
-.metric{background:var(--sb1-white);border-radius:var(--radius-lg);border:1px solid var(--border);padding:16px 18px;cursor:pointer;transition:box-shadow .15s}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.metric{background:var(--sb1-white);border-radius:var(--radius-lg);border:1px solid var(--border);padding:16px 18px;cursor:pointer;transition:box-shadow .15s;text-align:left;font:inherit;color:inherit;width:100%}
 .metric:hover{box-shadow:0 2px 10px rgba(0,70,122,.15)}
 .metric .label{font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
 .metric .val{font-size:28px;font-weight:700}
@@ -127,10 +127,60 @@ select.status-sel option{background:var(--primary);color:#fff}
 .filterbar input,.filterbar select{padding:8px 12px;border:1.5px solid var(--border-mid);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--text);background:var(--sb1-white)}
 .filterbar input[type=text]{flex:1;min-width:160px}
 .filterbar input[type=date]{min-width:140px}
-.filterbar input:focus,.filterbar select:focus{outline:none;border-color:var(--primary)}
+.filterbar input:focus,.filterbar select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,70,122,.12)}
 .filterbar label{font-size:12px;color:var(--text-muted);font-weight:700;align-self:center;white-space:nowrap}
 .empty{font-size:13px;color:#aaa;padding:6px 0}
 .sort-arrow{margin-left:4px;opacity:.7;font-size:10px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.metric:focus-visible{outline-color:var(--primary)}
+.topbar button:focus-visible,.topbar select:focus-visible,.status-sel:focus-visible{outline-color:var(--focus)}
+.task-list{display:grid;gap:10px;margin-top:16px}
+.task-item{display:flex;align-items:flex-start;gap:14px;background:var(--sb1-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.task-item.completed{opacity:.7}
+.task-item.completed .task-title{text-decoration:line-through}
+.task-main{flex:1;min-width:0}
+.task-title{font-weight:700;overflow-wrap:anywhere}
+.task-meta{font-size:12px;color:var(--text-muted);margin-top:4px}
+.task-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-actions select{max-width:180px}
+.due-overdue{color:var(--sb1-red)!important;font-weight:700}
+.due-today{color:#7a4800!important;font-weight:700}
+.filterbar select{min-width:130px}
+@media(max-width:850px){
+  .topbar{height:auto;min-height:60px;padding:10px 16px;flex-wrap:wrap}
+  .topbar-middle{display:none}
+  .topbar-user{margin-left:auto}
+  nav{order:3;margin:0;width:100%;overflow-x:auto}
+  nav button{white-space:nowrap;flex:1}
+  .content{padding:18px 16px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-layout{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  body{font-size:14px}
+  .topbar-brand{gap:7px;min-width:0}
+  .brand-name{font-size:14px}
+  .brand-sub{font-size:11px}
+  .logo-mark,.logo-mark svg{width:30px;height:30px}
+  .topbar-user label{display:none}
+  .topbar-user select{max-width:150px}
+  .content{padding:14px 10px}
+  .metrics{gap:8px}
+  .metric{padding:12px}
+  .metric .val{font-size:23px}
+  .section-header{align-items:flex-start;gap:10px}
+  .section-header>div{flex-wrap:wrap;justify-content:flex-end}
+  .table-wrap{overflow-x:auto}
+  table{min-width:700px}
+  .form-row.two,.ansatte-grid{grid-template-columns:1fr}
+  .modal{width:calc(100% - 24px);padding:20px;max-height:90vh}
+  .sak-banner{padding:16px;gap:12px;flex-direction:column}
+  .status-wrap{align-items:flex-start}
+  .filterbar>*{flex:1;min-width:calc(50% - 10px)}
+  .filterbar label{flex:none}
+  .task-item{flex-wrap:wrap}
+  .task-actions{width:100%}
+}
 </style>
 </head>
 <body>
@@ -154,6 +204,7 @@ select.status-sel option{background:var(--primary);color:#fff}
   <nav>
     <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
     <button onclick="showPage('saker',this)">Alle saker</button>
+    <button onclick="showPage('oppgaver',this)">Oppgaver</button>
     <button onclick="showPage('ansatte',this)">Ansatte</button>
   </nav>
 </div>
@@ -164,9 +215,9 @@ select.status-sel option{background:var(--primary);color:#fff}
   <div id="page-dashboard" class="page active">
     <div class="metrics" id="metrics"></div>
     <div class="section-header">
-      <h2 id="dash-table-title">Nye og aktive saker</h2>
+      <h2 id="dash-table-title">Arbeidsliste</h2>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn btn-sm" id="mine-btn" onclick="toggleMineSaker()">Mine saker</button>
+        <button class="btn btn-sm" id="mine-btn" onclick="toggleMineSaker()">Mine åpne saker</button>
         <button class="btn btn-sm" id="alle-btn" onclick="visAlleSaker()" style="display:none">Vis alle</button>
         <button class="btn-primary" onclick="openNySak()">+ Ny sak</button>
       </div>
@@ -179,7 +230,7 @@ select.status-sel option{background:var(--primary);color:#fff}
           <th>Kategori</th>
           <th>Status</th>
           <th>Ansvarlig</th>
-          <th onclick="sorter('dato')">Dato <span class="sort-arrow" id="s-dato"></span></th>
+          <th>Frist</th><th>Neste handling</th>
         </tr></thead>
         <tbody id="dash-tbody"></tbody>
       </table>
@@ -203,6 +254,12 @@ select.status-sel option{background:var(--primary);color:#fff}
       <input type="date" id="filter-fra" onchange="renderSakerTable()">
       <label>Til:</label>
       <input type="date" id="filter-til" onchange="renderSakerTable()">
+      <select id="saker-filter-prioritet" aria-label="Filtrer på prioritet" onchange="renderSakerTable()">
+        <option value="">Alle prioriteter</option><option>Høy</option><option>Normal</option><option>Lav</option>
+      </select>
+      <select id="saker-filter-frist" aria-label="Filtrer på frist" onchange="renderSakerTable()">
+        <option value="">Alle frister</option><option value="today">Frist i dag</option><option value="overdue">Overskredet</option><option value="future">Kommende</option><option value="none">Uten frist</option>
+      </select>
       <button class="btn btn-sm" onclick="nullstillDatoFilter()">Nullstill</button>
     </div>
     <div class="table-wrap">
@@ -210,11 +267,37 @@ select.status-sel option{background:var(--primary);color:#fff}
         <thead><tr>
           <th onclick="sorterSaker('id')">Saksnr. <span class="sort-arrow" id="ss-id"></span></th>
           <th>Tittel</th><th>Kategori</th><th>Status</th><th>Ansvarlig</th><th>Avdeling</th>
-          <th onclick="sorterSaker('dato')">Dato <span class="sort-arrow" id="ss-dato"></span></th>
+          <th onclick="sorterSaker('dato')">Dato <span class="sort-arrow" id="ss-dato"></span></th><th>Frist</th><th>Prioritet</th>
         </tr></thead>
         <tbody id="saker-tbody"></tbody>
       </table>
     </div>
+  </div>
+
+  <!-- OPPGAVER -->
+  <div id="page-oppgaver" class="page">
+    <div class="section-header"><h2>Oppgaver</h2></div>
+    <div class="card">
+      <h3>Ny oppgave</h3>
+      <div class="form-row">
+        <label for="oppgave-tekst">Hva må gjøres? *</label>
+        <div class="mention-wrap"><input id="oppgave-tekst" placeholder="Beskriv neste handling" autocomplete="off"><div class="mention-dropdown" id="drop-oppgave"></div></div>
+      </div>
+      <div class="form-row two">
+        <div><label for="oppgave-ansvarlig">Ansvarlig</label><select id="oppgave-ansvarlig" class="field"></select></div>
+        <div><label for="oppgave-frist">Frist</label><input id="oppgave-frist" type="date"></div>
+      </div>
+      <div class="form-row two">
+        <div><label for="oppgave-sak">Tilknyttet sak *</label><select id="oppgave-sak" class="field" required></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn-primary" id="opprett-oppgave">Opprett oppgave</button></div>
+      </div>
+    </div>
+    <div class="filterbar" style="margin-top:20px">
+      <select id="oppgave-filter" aria-label="Filtrer oppgaver">
+        <option value="open">Åpne oppgaver</option><option value="all">Alle oppgaver</option><option value="mine">Mine oppgaver</option>
+      </select>
+    </div>
+    <div class="task-list" id="oppgave-liste"></div>
   </div>
 
   <!-- ANSATTE -->
@@ -272,9 +355,13 @@ select.status-sel option{background:var(--primary);color:#fff}
             <label>Sakseier</label>
             <select class="field" id="d-eier" onchange="oppdaterEier()" style="width:100%"></select>
           </div>
+          <div class="form-row two">
+            <div><label for="d-frist">Frist</label><input class="field" id="d-frist" type="date" onchange="oppdaterSaksfelt('frist')"></div>
+            <div><label for="d-prioritet">Prioritet</label><select class="field" id="d-prioritet" onchange="oppdaterSaksfelt('prioritet')"><option>Lav</option><option>Normal</option><option>Høy</option></select></div>
+          </div>
           <div class="form-row">
             <label>Avdeling (kunde)</label>
-            <input class="field" id="d-avd" placeholder="Avdelingsnavn" oninput="oppdaterAvd()">
+            <input class="field" id="d-avd" placeholder="Avdelingsnavn" onchange="oppdaterAvd()">
           </div>
         </div>
         <div class="card">
@@ -298,6 +385,10 @@ select.status-sel option{background:var(--primary);color:#fff}
     <div class="form-row two">
       <div><label>Saksnummer</label><input id="f-saksnr" readonly></div>
       <div><label>Dato</label><input id="f-dato" readonly></div>
+    </div>
+    <div class="form-row two">
+      <div><label for="f-frist">Frist</label><input id="f-frist" type="date"></div>
+      <div><label for="f-prioritet">Prioritet</label><select id="f-prioritet"><option>Normal</option><option>Høy</option><option>Lav</option></select></div>
     </div>
     <div class="form-row"><label>Tittel *</label><input id="f-tittel" placeholder="Kort beskrivelse av klagen"></div>
     <div class="form-row two">
@@ -343,10 +434,11 @@ const STATUSER=['Ny','Under arbeid','Venter på svar fra ansatt','Venter på sva
 const BADGE={'Ny':'ny','Under arbeid':'arbeid','Venter på svar fra ansatt':'venter-ansatt','Venter på svar fra kunde':'venter-kunde','Venter på andre':'venter-andre','Løst':'lost','Lukket':'lukket'};
 
 // ── Persistens ──
-function lagre(){localStorage.setItem('sb1_saker',JSON.stringify(saker));localStorage.setItem('sb1_ansatte',JSON.stringify(ansatte));localStorage.setItem('sb1_teller',sakTeller)}
+function lagre(){localStorage.setItem('sb1_saker',JSON.stringify(saker));localStorage.setItem('sb1_ansatte',JSON.stringify(ansatte));localStorage.setItem('sb1_oppgaver',JSON.stringify(oppgaver));localStorage.setItem('sb1_teller',sakTeller)}
 function last(){
   try{saker=JSON.parse(localStorage.getItem('sb1_saker'))||saker}catch(e){}
   try{ansatte=JSON.parse(localStorage.getItem('sb1_ansatte'))||ansatte}catch(e){}
+  try{oppgaver=JSON.parse(localStorage.getItem('sb1_oppgaver'))||oppgaver}catch(e){}
   sakTeller=parseInt(localStorage.getItem('sb1_teller'))||sakTeller;
 }
 
@@ -362,32 +454,58 @@ let ansatte=[
   {id:'a3',navn:'Lise Dahl',stilling:'Avdelingsleder'},
   {id:'a4',navn:'Tor Moen',stilling:'Kundeservice'}
 ];
+let oppgaver=[];
 let sakTeller=4,aktivSak=null,forrigeSide='dashboard',aktivFilter=null,visMine=false;
 let sortKol='dato',sortDir=-1,sortKolS='dato',sortDirS=-1;
 let mentionIdx=-1;
+const mentionIdsByField={};
 
 last();
-// Migrer gamle saker uten venterpaSvar
-saker=saker.map(s=>({...s,venterpaSvar:s.venterpaSvar||{}}));
+// Migrer gamle saker og oppgaver til felter med stabile ansatt-ID-er.
+function ansattIdForNavn(navn){
+  const treff=ansatte.filter(a=>a.navn===navn);
+  return treff.length===1?treff[0].id:'';
+}
+function ansattForId(id){return ansatte.find(a=>a.id===id)}
+function navnForId(id){return ansattForId(id)?.navn||''}
+saker=saker.map(s=>{
+  const eierId=s.eierId||ansattIdForNavn(s.eier);
+  const involverteIds=s.involverteIds||((s.involverte||[]).map(ansattIdForNavn).filter(Boolean));
+  const venterpaSvar={};
+  Object.entries(s.venterpaSvar||{}).forEach(([key,value])=>{
+    const id=ansattForId(key)?key:ansattIdForNavn(key);
+    if(id&&value)venterpaSvar[id]=true;
+  });
+  const logg=(s.logg||[]).map(l=>({...l,mentions:l.mentions||trekkMentions(l.tekst||[])}));
+  return {...s,eierId,eier:navnForId(eierId)||s.eier||'',involverteIds,involverte:involverteIds.map(navnForId).filter(Boolean),frist:s.frist||'',prioritet:['Lav','Normal','Høy'].includes(s.prioritet)?s.prioritet:'Normal',venterpaSvar,logg};
+});
+oppgaver=oppgaver.map((o,i)=>({...o,id:o.id||`oppgave-${i+1}`,tekst:o.tekst||o.title||'',ansvarligId:o.ansvarligId||o.assigneeId||ansattIdForNavn(o.ansvarlig||''),frist:o.frist||'',status:o.status||'Åpen',sakId:o.sakId||'',mentions:o.mentions||trekkMentions(o.tekst||o.title||'')}));
+lagre();
 populerBrukerValg();
 renderDashboard();
+renderOppgaver();
 
 function S(n){return String(n).padStart(2,'0')}
 function datoNaa(){const d=new Date();return d.getFullYear()+'-'+S(d.getMonth()+1)+'-'+S(d.getDate())}
 function tidNaa(){const d=new Date();return datoNaa()+' '+S(d.getHours())+':'+S(d.getMinutes())}
-function initials(n){return n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2)}
-function innlogget(){return document.getElementById('bruker-valg').value}
+function initials(n){return String(n||'').split(' ').map(x=>x[0]||'').join('').toUpperCase().slice(0,2)}
+function innloggetId(){return document.getElementById('bruker-valg').value}
+function innlogget(){return navnForId(innloggetId())}
+function addOption(select,value,label,selected=false){
+  const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=selected;select.append(option);
+}
 
 function populerBrukerValg(){
-  const sel=document.getElementById('bruker-valg'),g=sel.value;
-  sel.innerHTML=ansatte.map(a=>`<option${a.navn===g?' selected':''}>${a.navn}</option>`).join('');
+  const sel=document.getElementById('bruker-valg'),g=sel.value||ansatte[0]?.id;
+  sel.replaceChildren();
+  ansatte.forEach(a=>addOption(sel,a.id,a.navn,a.id===g));
 }
-function byttBruker(){visMine=false;aktivFilter=null;renderDashboard()}
+function byttBruker(){visMine=false;aktivFilter=null;renderDashboard();renderOppgaver()}
 
 // ── Sortering dashboard ──
 function sorter(kol){
   if(sortKol===kol)sortDir*=-1;else{sortKol=kol;sortDir=-1}
-  oppdaterSortPiler('s-id','s-dato');
+  document.getElementById('s-id').textContent=sortKol==='id'?(sortDir===1?'▲':'▼'):'';
   renderDashListOnly();
 }
 function sorterSaker(kol){
@@ -411,6 +529,8 @@ function applySorter(arr,kol,dir){
 function nullstillDatoFilter(){
   document.getElementById('filter-fra').value='';
   document.getElementById('filter-til').value='';
+  document.getElementById('saker-filter-prioritet').value='';
+  document.getElementById('saker-filter-frist').value='';
   renderSakerTable();
 }
 
@@ -423,14 +543,19 @@ function getMentionQ(ta){
 function sjekkMention(ta,dropId){
   const q=getMentionQ(ta);
   const drop=document.getElementById(dropId);
-  if(q===null){drop.classList.remove('open');drop.innerHTML='';mentionIdx=-1;return}
+  if(q===null){drop.classList.remove('open');drop.replaceChildren();mentionIdx=-1;return}
   const ql=q.toLowerCase();
   const treff=ansatte.filter(a=>a.navn.toLowerCase().includes(ql));
+  drop.replaceChildren();
   if(!treff.length){drop.classList.remove('open');mentionIdx=-1;return}
-  drop.innerHTML=treff.map(a=>{
-    const hl=a.navn.replace(new RegExp('('+ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<span class="mention-hl">$1</span>');
-    return`<div class="mention-item" data-navn="${a.navn}" onmousedown="velgMention(event,'${a.navn}','${ta.id}','${dropId}')"><div class="mention-avatar">${initials(a.navn)}</div><span>${hl}</span></div>`;
-  }).join('');
+  treff.forEach(a=>{
+    const item=document.createElement('button');item.type='button';item.className='mention-item';item.dataset.employeeId=a.id;
+    const avatar=document.createElement('span');avatar.className='mention-avatar';avatar.textContent=initials(a.navn);
+    const label=document.createElement('span');label.textContent=treff.filter(t=>t.navn===a.navn).length>1?`${a.navn} (${a.id})`:a.navn;
+    item.append(avatar,label);
+    item.addEventListener('click',e=>{e.preventDefault();velgMention(a.id,ta.id,dropId)});
+    drop.append(item);
+  });
   mentionIdx=-1;drop.classList.add('open');
 }
 function mentionKey(e,dropId){
@@ -439,137 +564,180 @@ function mentionKey(e,dropId){
   const items=drop.querySelectorAll('.mention-item');
   if(e.key==='ArrowDown'){e.preventDefault();mentionIdx=Math.min(mentionIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('sel',i===mentionIdx))}
   else if(e.key==='ArrowUp'){e.preventDefault();mentionIdx=Math.max(mentionIdx-1,0);items.forEach((it,i)=>it.classList.toggle('sel',i===mentionIdx))}
-  else if(e.key==='Enter'&&mentionIdx>=0){e.preventDefault();velgMention(null,items[mentionIdx].dataset.navn,e.target.id,dropId)}
+  else if(e.key==='Enter'&&mentionIdx>=0){e.preventDefault();velgMention(items[mentionIdx].dataset.employeeId,e.target.id,dropId)}
   else if(e.key==='Escape'){drop.classList.remove('open');mentionIdx=-1}
 }
-function velgMention(e,navn,taId,dropId){
-  if(e)e.preventDefault();
+function velgMention(employeeId,taId,dropId){
   const ta=document.getElementById(taId);
+  const employee=ansattForId(employeeId);
+  if(!employee)return;
   const pos=ta.selectionStart,before=ta.value.slice(0,pos),after=ta.value.slice(pos);
-  const replaced=before.replace(/@([\wæøåÆØÅ ]*)$/,'@'+navn+' ');
+  const replaced=before.replace(/@([\wæøåÆØÅ ]*)$/,'@'+employee.navn+' ');
   ta.value=replaced+after;
+  const selected=mentionIdsByField[taId]||[];
+  selected.push({id:employeeId,name:employee.navn});
+  mentionIdsByField[taId]=selected;
   ta.focus();ta.selectionStart=ta.selectionEnd=replaced.length;
   document.getElementById(dropId).classList.remove('open');mentionIdx=-1;
 }
 document.addEventListener('click',()=>{document.querySelectorAll('.mention-dropdown').forEach(d=>d.classList.remove('open'));mentionIdx=-1});
 
 // ── Trekk ut @mentions og oppdater venterpaSvar ──
-function trekkMentions(tekst){
-  // Finn alle @Fornavn Etternavn og @Fornavn i teksten
-  const funnet=new Set();
+function trekkMentions(tekst,valgte=[]){
+  const text=String(tekst||''),funnet=new Set();
+  valgte.forEach(m=>{
+    const employee=ansattForId(typeof m==='string'?m:m.id);
+    if(employee&&text.includes('@'+employee.navn))funnet.add(employee.id);
+  });
   ansatte.forEach(a=>{
-    // Sjekk om ansattens fulle navn er nevnt etter @
-    if(tekst.includes('@'+a.navn)) funnet.add(a.navn);
-    // Sjekk også fornavn alene
-    const fornavn=a.navn.split(' ')[0];
-    if(tekst.includes('@'+fornavn)){
-      // Legg til fullt navn
-      funnet.add(a.navn);
-    }
+    if(ansatte.filter(x=>x.navn===a.navn).length!==1)return;
+    const first=a.navn.split(' ')[0];
+    const names=[a.navn,...(ansatte.filter(x=>x.navn.split(' ')[0]===first).length===1?[first]:[])];
+    if(names.some(name=>mentionExists(text,name)))funnet.add(a.id);
   });
   return [...funnet];
 }
-function registrerMentions(sak,tekst,fraHvem){
-  if(!sak.venterpaSvar)sak.venterpaSvar={};
-  const nevnte=trekkMentions(tekst);
-  nevnte.forEach(navn=>{
-    if(navn!==fraHvem){
-      sak.venterpaSvar[navn]=true;
-    }
-  });
+function mentionExists(text,name){
+  const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('(^|[^\\p{L}\\p{N}_])@'+escaped+'(?![\\p{L}\\p{N}_])','iu').test(text);
 }
-function registrerSvar(sak,fraHvem){
-  if(sak.venterpaSvar&&sak.venterpaSvar[fraHvem]){
-    delete sak.venterpaSvar[fraHvem];
+function registrerMentions(sak,tekst,fraId,valgte=[]){
+  if(!sak.venterpaSvar)sak.venterpaSvar={};
+  const nevnte=trekkMentions(tekst,valgte);
+  nevnte.forEach(id=>{
+    if(id!==fraId)sak.venterpaSvar[id]=true;
+  });
+  return nevnte;
+}
+function registrerSvar(sak,fraId){
+  if(sak.venterpaSvar&&sak.venterpaSvar[fraId]){
+    delete sak.venterpaSvar[fraId];
   }
 }
 
 function antallVenterPaSvarFraMeg(){
-  const meg=innlogget();
-  return saker.filter(s=>s.venterpaSvar&&s.venterpaSvar[meg]===true).length;
+  const meg=innloggetId();
+  return saker.filter(s=>!['Løst','Lukket'].includes(s.status)&&s.venterpaSvar&&s.venterpaSvar[meg]===true).length;
 }
 
-function formaterMedMentions(tekst){
-  let ut=tekst;
-  ansatte.forEach(a=>{
-    // Erstatt @Fullt Navn
-    ut=ut.split('@'+a.navn).join(`<span class="mention-tag">@${a.navn}</span>`);
-    // Erstatt @Fornavn (kun hvis ikke allerede erstattet)
-    const fornavn=a.navn.split(' ')[0];
-    ut=ut.split('@'+fornavn+' ').join(`<span class="mention-tag">@${fornavn}</span> `);
+function appendMentionText(container,tekst,mentionIds=[]){
+  const text=String(tekst||''), ids=new Set([...mentionIds,...trekkMentions(text)]),names=[];
+  [...ids].forEach(id=>{
+    const full=navnForId(id);if(!full)return;
+    names.push(full);
+    const first=full.split(' ')[0];if(ansatte.filter(a=>a.navn.split(' ')[0]===first).length===1)names.push(first);
   });
-  return ut;
+  names.sort((a,b)=>b.length-a.length);
+  let cursor=0;
+  while(cursor<text.length){
+    let match=null;
+    for(const name of names){
+      const start=text.indexOf('@'+name,cursor);
+      if(start<0)continue;
+      const end=start+name.length+1,next=text[end]||'';
+      if(/[\p{L}\p{N}_]/u.test(next))continue;
+      if(!match||start<match.start)match={start,end,name};
+    }
+    if(!match){container.append(document.createTextNode(text.slice(cursor)));break}
+    container.append(document.createTextNode(text.slice(cursor,match.start)));
+    const tag=document.createElement('span');tag.className='mention-tag';tag.textContent='@'+match.name;container.append(tag);
+    cursor=match.end;
+  }
 }
 
 // ── Dashboard render ──
 function renderDashboard(){
-  const c={};STATUSER.forEach(s=>c[s]=0);saker.forEach(s=>c[s.status]=(c[s.status]||0)+1);
-  const venter=(c['Venter på svar fra ansatt']||0)+(c['Venter på svar fra kunde']||0)+(c['Venter på andre']||0);
-  const ferdig=(c['Løst']||0)+(c['Lukket']||0);
-  const mineMentions=antallVenterPaSvarFraMeg();
-  document.getElementById('metrics').innerHTML=`
-    <div class="metric m-blue" onclick="filterKortKlikk('ny')"><div class="label">Nye saker</div><div class="val">${c['Ny']||0}</div></div>
-    <div class="metric m-blue" onclick="filterKortKlikk('arbeid')"><div class="label">Under arbeid</div><div class="val">${c['Under arbeid']||0}</div></div>
-    <div class="metric m-red"  onclick="filterKortKlikk('venter')"><div class="label">Venter på svar</div><div class="val">${venter}</div></div>
-    <div class="metric m-grey" onclick="filterKortKlikk('ferdig')"><div class="label">Løst / Lukket</div><div class="val">${ferdig}</div></div>
-    <div class="metric m-mention" onclick="filterKortKlikk('mention')" title="Saker der noen venter svar fra deg via @mention">
-      <div class="label">Venter svar av deg</div><div class="val">${mineMentions}</div>
-    </div>`;
-  aktivFilter=null;visMine=false;
-  document.getElementById('dash-table-title').textContent='Nye og aktive saker';
-  document.getElementById('mine-btn').textContent='Mine saker';
-  document.getElementById('alle-btn').style.display='none';
-  oppdaterSortPiler('s-id','s-dato');
+  const open=saker.filter(isOpen),today=datoNaa(),metrics=[
+    {filter:'mineOpen',label:'Mine åpne saker',value:open.filter(eierEllerInvolvert).length,style:'m-blue'},
+    {filter:'mention',label:'Venter på meg',value:antallVenterPaSvarFraMeg(),style:'m-mention'},
+    {filter:'dueToday',label:'Frist i dag',value:open.filter(s=>s.frist===today).length,style:'m-red'},
+    {filter:'overdue',label:'Overskredet frist',value:open.filter(s=>s.frist&&s.frist<today).length,style:'m-red'}
+  ];
+  const wrap=document.getElementById('metrics');wrap.replaceChildren();
+  metrics.forEach(m=>{
+    const card=document.createElement('button');card.type='button';card.className=`metric ${m.style}`;card.addEventListener('click',()=>filterKortKlikk(m.filter));
+    const label=document.createElement('div');label.className='label';label.textContent=m.label;
+    const value=document.createElement('div');value.className='val';value.textContent=m.value;
+    card.append(label,value);wrap.append(card);
+  });
+  document.getElementById('dash-table-title').textContent=aktivFilter?dashFilterTitle():'Arbeidsliste';
+  document.getElementById('mine-btn').textContent=visMine?'Vis alle åpne saker':'Mine åpne saker';
+  document.getElementById('alle-btn').style.display=visMine||aktivFilter?'inline-block':'none';
+  document.getElementById('s-id').textContent=sortKol==='id'?(sortDir===1?'▲':'▼'):'';
   renderDashListOnly();
 }
 
 function filterKortKlikk(type){
-  aktivFilter=type;visMine=false;
-  document.getElementById('mine-btn').textContent='Mine saker';
-  const titler={ny:'Nye saker',arbeid:'Under arbeid',venter:'Venter på svar',ferdig:'Løst og lukkede saker',mention:'Venter svar av deg – @'+innlogget()};
-  document.getElementById('dash-table-title').textContent=titler[type]||'Saker';
-  document.getElementById('alle-btn').style.display='inline-block';
-  renderDashListOnly();
+  aktivFilter=type;visMine=false;renderDashboard();
 }
 
+function isOpen(s){return !['Løst','Lukket'].includes(s.status)}
+function eierEllerInvolvert(s){return s.eierId===innloggetId()||(s.involverteIds||[]).includes(innloggetId())}
+function dashFilterTitle(){
+  return ({mineOpen:'Mine åpne saker',mention:'Venter på meg',dueToday:'Frist i dag',overdue:'Overskredet frist'})[aktivFilter]||'Arbeidsliste';
+}
 function getDashSaker(){
-  const meg=innlogget();
-  let fil=saker;
-  if(aktivFilter==='ny') fil=saker.filter(s=>s.status==='Ny');
-  else if(aktivFilter==='arbeid') fil=saker.filter(s=>s.status==='Under arbeid');
-  else if(aktivFilter==='venter') fil=saker.filter(s=>['Venter på svar fra ansatt','Venter på svar fra kunde','Venter på andre'].includes(s.status));
-  else if(aktivFilter==='ferdig') fil=saker.filter(s=>['Løst','Lukket'].includes(s.status));
-  else if(aktivFilter==='mention') fil=saker.filter(s=>s.venterpaSvar&&s.venterpaSvar[meg]===true);
-  else fil=saker.filter(s=>!['Løst','Lukket'].includes(s.status));
-  if(visMine) fil=fil.filter(s=>s.eier===meg||s.involverte.includes(meg));
+  const today=datoNaa();
+  let fil=saker.filter(isOpen);
+  if(aktivFilter==='mineOpen')fil=fil.filter(eierEllerInvolvert);
+  else if(aktivFilter==='mention')fil=fil.filter(s=>s.venterpaSvar&&s.venterpaSvar[innloggetId()]===true);
+  else if(aktivFilter==='dueToday')fil=fil.filter(s=>s.frist===today);
+  else if(aktivFilter==='overdue')fil=fil.filter(s=>s.frist&&s.frist<today);
+  if(visMine)fil=fil.filter(eierEllerInvolvert);
   return applySorter(fil,sortKol,sortDir);
 }
 
+function nesteHandling(s){
+  const task=oppgaver.find(o=>o.sakId===s.id&&o.status!=='Fullført');
+  if(task)return 'Oppgave: '+task.tekst;
+  if(s.venterpaSvar&&s.venterpaSvar[innloggetId()])return 'Svar på omtale';
+  if(s.frist&&s.frist<datoNaa())return 'Følg opp overskredet frist';
+  if(s.frist===datoNaa())return 'Følg opp frist i dag';
+  if(s.status==='Ny')return 'Start saksbehandling';
+  if(s.status==='Venter på svar fra kunde')return 'Følg opp kunde';
+  if(s.status.startsWith('Venter på'))return 'Avklar hva saken venter på';
+  return 'Oppdater sak/status';
+}
+function celle(row,text,className=''){
+  const td=document.createElement('td');td.textContent=String(text??'');if(className)td.className=className;row.append(td);return td;
+}
+function sakRad(s,fra,includeNext=false){
+  const row=document.createElement('tr');row.className='clickable';row.tabIndex=0;row.setAttribute('role','link');
+  row.addEventListener('click',()=>aapneSak(s.id,fra));
+  row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();aapneSak(s.id,fra)}});
+  const id=celle(row,s.id);const strong=document.createElement('strong');strong.style.color='var(--primary)';strong.textContent=s.id;id.replaceChildren(strong);
+  celle(row,s.tittel);celle(row,[s.kat,s.underkat].filter(Boolean).join(' / '));
+  const status=celle(row,'');const badge=document.createElement('span');badge.className=`badge ${BADGE[s.status]||''}`;badge.textContent=s.status;status.append(badge);
+  celle(row,s.eier||'–');
+  if(fra==='saker'){
+    celle(row,s.avd||'–');celle(row,s.dato);celle(row,s.frist||'–');celle(row,s.prioritet);
+  }else{
+    const due=celle(row,s.frist||'–');if(s.frist&&s.frist<datoNaa())due.classList.add('due-overdue');else if(s.frist===datoNaa())due.classList.add('due-today');
+    if(includeNext)celle(row,nesteHandling(s));
+  }
+  return row;
+}
 function renderDashListOnly(){
   const fil=getDashSaker();
-  document.getElementById('dash-tbody').innerHTML=fil.map(s=>`<tr class="clickable" onclick="aapneSak('${s.id}','dashboard')">
-    <td><strong style="color:var(--primary)">${s.id}</strong></td><td>${s.tittel}</td>
-    <td>${s.kat}${s.underkat?' / '+s.underkat:''}</td>
-    <td><span class="badge ${BADGE[s.status]}">${s.status}</span></td>
-    <td>${s.eier}</td><td>${s.dato}</td></tr>`).join('')
-    ||'<tr><td colspan="6" style="color:#aaa;text-align:center;padding:24px">Ingen saker</td></tr>';
+  const body=document.getElementById('dash-tbody');body.replaceChildren();
+  if(fil.length)fil.forEach(s=>body.append(sakRad(s,'dashboard',true)));
+  else{const row=document.createElement('tr');const td=celle(row,'Ingen saker');td.colSpan=7;td.className='empty';td.style.textAlign='center';td.style.padding='24px';body.append(row)}
 }
 
 function toggleMineSaker(){
   visMine=!visMine;
-  document.getElementById('mine-btn').textContent=visMine?'Alle saker':'Mine saker';
-  document.getElementById('alle-btn').style.display=visMine||aktivFilter?'inline-block':'none';
-  renderDashListOnly();
+  renderDashboard();
 }
-function visAlleSaker(){aktivFilter=null;visMine=false;document.getElementById('mine-btn').textContent='Mine saker';renderDashboard()}
+function visAlleSaker(){aktivFilter=null;visMine=false;renderDashboard()}
 
 function showPage(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if(btn)btn.classList.add('active');
-  if(id==='dashboard'){aktivFilter=null;visMine=false;renderDashboard()}
+  if(id==='dashboard')renderDashboard();
   if(id==='saker')renderSakerTable();
+  if(id==='oppgaver'){renderOppgaver();populerOppgaveValg()}
   if(id==='ansatte')renderAnsatte();
 }
 
@@ -578,31 +746,39 @@ function renderSakerTable(){
   const st=document.getElementById('filter-status').value;
   const fra=document.getElementById('filter-fra').value;
   const til=document.getElementById('filter-til').value;
+  const prioritet=document.getElementById('saker-filter-prioritet').value;
+  const frist=document.getElementById('saker-filter-frist').value;
   let fil=saker.filter(s=>{
-    if(q&&!s.id.toLowerCase().includes(q)&&!s.tittel.toLowerCase().includes(q))return false;
+    if(q&&!String(s.id).toLowerCase().includes(q)&&!String(s.tittel).toLowerCase().includes(q))return false;
     if(st&&s.status!==st)return false;
     if(fra&&s.dato<fra)return false;
     if(til&&s.dato>til)return false;
+    if(prioritet&&s.prioritet!==prioritet)return false;
+    if(frist==='today'&&s.frist!==datoNaa())return false;
+    if(frist==='overdue'&&(!s.frist||s.frist>=datoNaa()))return false;
+    if(frist==='future'&&(!s.frist||s.frist<=datoNaa()))return false;
+    if(frist==='none'&&s.frist)return false;
     return true;
   });
   fil=applySorter(fil,sortKolS,sortDirS);
-  document.getElementById('saker-tbody').innerHTML=fil.map(s=>`<tr class="clickable" onclick="aapneSak('${s.id}','saker')">
-    <td><strong style="color:var(--primary)">${s.id}</strong></td><td>${s.tittel}</td>
-    <td>${s.kat}${s.underkat?' / '+s.underkat:''}</td>
-    <td><span class="badge ${BADGE[s.status]}">${s.status}</span></td>
-    <td>${s.eier}</td><td>${s.avd||'–'}</td><td>${s.dato}</td></tr>`).join('')
-    ||'<tr><td colspan="7" style="color:#aaa;text-align:center;padding:24px">Ingen saker funnet</td></tr>';
+  const body=document.getElementById('saker-tbody');body.replaceChildren();
+  if(fil.length)fil.forEach(s=>body.append(sakRad(s,'saker')));
+  else{const row=document.createElement('tr');const td=celle(row,'Ingen saker funnet');td.colSpan=9;td.className='empty';td.style.textAlign='center';td.style.padding='24px';body.append(row)}
 }
 
 function renderAnsatte(){
-  document.getElementById('ansatte-grid').innerHTML=ansatte.map(a=>`<div class="ansatt-card">
-    <div class="avatar">${initials(a.navn)}</div>
-    <div><div class="av-name">${a.navn}</div><div class="av-role">${a.stilling}</div></div>
-  </div>`).join('');
+  const grid=document.getElementById('ansatte-grid');grid.replaceChildren();
+  ansatte.forEach(a=>{
+    const card=document.createElement('div');card.className='ansatt-card';
+    const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=initials(a.navn);
+    const details=document.createElement('div'),name=document.createElement('div'),role=document.createElement('div');
+    name.className='av-name';name.textContent=a.navn;role.className='av-role';role.textContent=a.stilling||'Ansatt';details.append(name,role);card.append(avatar,details);grid.append(card);
+  });
 }
 
 function aapneSak(id,fra){
   forrigeSide=fra;aktivSak=saker.find(s=>s.id===id);
+  if(!aktivSak)return;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-sak').classList.add('active');
@@ -614,25 +790,31 @@ function renderSakDetalj(){
   document.getElementById('d-saksnr').textContent=s.id+' · '+s.dato;
   document.getElementById('d-title').textContent=s.tittel;
   document.getElementById('d-kat').textContent=s.kat+(s.underkat?' / '+s.underkat:'');
-  document.getElementById('d-notat').value=s.notat;
-  document.getElementById('d-status').innerHTML=STATUSER.map(st=>`<option${s.status===st?' selected':''}>${st}</option>`).join('');
-  document.getElementById('d-eier').innerHTML=ansatte.map(a=>`<option${s.eier===a.navn?' selected':''}>${a.navn}</option>`).join('');
+  document.getElementById('d-notat').value=s.notat||'';
+  const status=document.getElementById('d-status');status.replaceChildren();STATUSER.forEach(st=>addOption(status,st,st,st===s.status));
+  const owner=document.getElementById('d-eier');owner.replaceChildren();ansatte.forEach(a=>addOption(owner,a.id,a.navn,a.id===s.eierId));
   document.getElementById('d-avd').value=s.avd||'';
-  const inv=document.getElementById('d-involverte');
-  inv.innerHTML=s.involverte.length
-    ?s.involverte.map(i=>`<span class="chip">${i}<span class="rm" onclick="fjernInvolvert('${i}')">&#10005;</span></span>`).join('')
-    :'<span class="empty">Ingen lagt til</span>';
-  document.getElementById('legg-inv').innerHTML=ansatte.filter(a=>!s.involverte.includes(a.navn)&&a.navn!==s.eier).map(a=>`<option>${a.navn}</option>`).join('');
-  const meg=innlogget();
-  document.getElementById('komm-hvem').innerHTML=ansatte.map(a=>`<option${a.navn===meg?' selected':''}>${a.navn}</option>`).join('');
+  document.getElementById('d-frist').value=s.frist||'';
+  document.getElementById('d-prioritet').value=s.prioritet||'Normal';
+  const inv=document.getElementById('d-involverte');inv.replaceChildren();
+  if(s.involverteIds.length)s.involverteIds.forEach(id=>{
+    const chip=document.createElement('span');chip.className='chip';chip.append(document.createTextNode(navnForId(id)));
+    const remove=document.createElement('button');remove.type='button';remove.className='rm';remove.setAttribute('aria-label','Fjern '+navnForId(id));remove.textContent='×';remove.addEventListener('click',()=>fjernInvolvert(id));chip.append(remove);inv.append(chip);
+  });else{const empty=document.createElement('span');empty.className='empty';empty.textContent='Ingen lagt til';inv.append(empty)}
+  const add=document.getElementById('legg-inv');add.replaceChildren();ansatte.filter(a=>!s.involverteIds.includes(a.id)&&a.id!==s.eierId).forEach(a=>addOption(add,a.id,a.navn));
+  const who=document.getElementById('komm-hvem');who.replaceChildren();ansatte.forEach(a=>addOption(who,a.id,a.navn,a.id===innloggetId()));
   renderLogg();
 }
 
 function renderLogg(){
-  document.getElementById('d-log').innerHTML=aktivSak.logg.slice().reverse().map(l=>`<div class="log-entry">
-    <div class="log-meta">${l.hvem} &middot; ${l.tid}</div>
-    <div class="log-text">${formaterMedMentions(l.tekst)}</div>
-  </div>`).join('')||'<span class="empty">Ingen kommentarer ennå</span>';
+  const log=document.getElementById('d-log');log.replaceChildren();
+  if(!aktivSak.logg.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='Ingen kommentarer ennå';log.append(empty);return}
+  aktivSak.logg.slice().reverse().forEach(entry=>{
+    const wrap=document.createElement('div'),meta=document.createElement('div'),text=document.createElement('div');
+    wrap.className='log-entry';meta.className='log-meta';meta.textContent=`${entry.hvem||'System'} · ${entry.tid||''}`;
+    text.className='log-text';appendMentionText(text,entry.tekst,entry.mentions||[]);
+    wrap.append(meta,text);log.append(wrap);
+  });
 }
 
 function goBack(){
@@ -644,65 +826,89 @@ function oppdaterStatus(){
   const ny=document.getElementById('d-status').value;
   if(ny!==aktivSak.status){const g=aktivSak.status;aktivSak.status=ny;loggfør('System','Status endret fra "'+g+'" til "'+ny+'"');lagre()}
 }
-function oppdaterEier(){aktivSak.eier=document.getElementById('d-eier').value;lagre()}
-function oppdaterAvd(){aktivSak.avd=document.getElementById('d-avd').value;lagre()}
+function oppdaterEier(){
+  const id=document.getElementById('d-eier').value;if(id===aktivSak.eierId)return;
+  const old=aktivSak.eier||'Ingen',next=navnForId(id)||'Ingen';
+  aktivSak.eierId=id;aktivSak.eier=next;loggfør(innlogget(),'Sakseier endret fra "'+old+'" til "'+next+'"');lagre();renderDashboard();
+}
+function oppdaterAvd(){
+  const next=document.getElementById('d-avd').value.trim();if(next===aktivSak.avd)return;
+  const old=aktivSak.avd||'Ingen';aktivSak.avd=next;loggfør(innlogget(),'Avdeling endret fra "'+old+'" til "'+(next||'Ingen')+'"');lagre();
+}
+function oppdaterSaksfelt(field){
+  const input=document.getElementById(field==='frist'?'d-frist':'d-prioritet'),next=input.value||'';
+  if(next===aktivSak[field])return;
+  const labels={frist:'Frist',prioritet:'Prioritet'},old=aktivSak[field]||'Ingen';
+  aktivSak[field]=next;loggfør(innlogget(),labels[field]+' endret fra "'+old+'" til "'+(next||'Ingen')+'"');lagre();renderDashboard();
+}
 
 function lagreNotat(){
   const tekst=document.getElementById('d-notat').value;
-  const fra=innlogget();
+  const fraId=innloggetId(),fra=innlogget(),mentions=mentionIdsByField['d-notat']||[];
   aktivSak.notat=tekst;
-  registrerMentions(aktivSak,tekst,fra);
+  const mentionIds=registrerMentions(aktivSak,tekst,fraId,mentions);
   // Når denne personen skriver, fjernes de selv fra venterlisten (de svarte)
-  registrerSvar(aktivSak,fra);
-  loggfør(fra,'Notat lagret: '+tekst);
+  registrerSvar(aktivSak,fraId);
+  loggfør(fra,'Notat lagret: '+tekst,mentionIds);
   lagre();renderDashboard();
 }
 
 function leggTilInvolvert(){
-  const v=document.getElementById('legg-inv').value;
-  if(v&&!aktivSak.involverte.includes(v)){aktivSak.involverte.push(v);loggfør(innlogget(),v+' lagt til som involvert');lagre();renderSakDetalj()}
+  const id=document.getElementById('legg-inv').value,employee=ansattForId(id);
+  if(employee&&!aktivSak.involverteIds.includes(id)){aktivSak.involverteIds.push(id);aktivSak.involverte=aktivSak.involverteIds.map(navnForId);loggfør(innlogget(),employee.navn+' lagt til som involvert');lagre();renderSakDetalj()}
 }
-function fjernInvolvert(n){aktivSak.involverte=aktivSak.involverte.filter(x=>x!==n);lagre();renderSakDetalj()}
+function fjernInvolvert(id){
+  const employee=ansattForId(id);aktivSak.involverteIds=aktivSak.involverteIds.filter(x=>x!==id);aktivSak.involverte=aktivSak.involverteIds.map(navnForId);
+  loggfør(innlogget(),(employee?.navn||'Ansatt')+' fjernet som involvert');lagre();renderSakDetalj();
+}
 
 function leggTilKommentar(){
   const tekst=document.getElementById('ny-komm').value.trim();
-  const hvem=innlogget();
+  const hvemId=document.getElementById('komm-hvem').value||innloggetId(),hvem=navnForId(hvemId)||innlogget(),valgte=mentionIdsByField['ny-komm']||[];
   if(!tekst)return;
   // Den innloggede svarer – fjern dem fra venterlisten først
-  registrerSvar(aktivSak,hvem);
+  registrerSvar(aktivSak,hvemId);
   // Registrer nye mentions i kommentaren – de venter nå svar
-  registrerMentions(aktivSak,tekst,hvem);
-  loggfør(hvem,tekst);
+  const mentionIds=registrerMentions(aktivSak,tekst,hvemId,valgte);
+  loggfør(hvem,tekst,mentionIds);
   document.getElementById('ny-komm').value='';
+  delete mentionIdsByField['ny-komm'];
   lagre();renderDashboard();renderLogg();
 }
 
-function loggfør(hvem,tekst){aktivSak.logg.push({hvem,tid:tidNaa(),tekst});renderLogg()}
+function loggfør(hvem,tekst,mentions=[]){
+  if(!aktivSak)return;
+  aktivSak.logg.push({hvem,tid:tidNaa(),tekst,mentions});
+  if(document.getElementById('page-sak').classList.contains('active'))renderLogg();
+}
 
 function openNySak(){
   document.getElementById('f-saksnr').value='SAK-'+String(sakTeller).padStart(3,'0');
   document.getElementById('f-dato').value=datoNaa();
-  ['f-tittel','f-avdeling'].forEach(id=>document.getElementById(id).value='');
+  ['f-tittel','f-avdeling','f-frist'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-prioritet').value='Normal';
   document.getElementById('f-kat').value='';
-  document.getElementById('f-underkat').innerHTML='<option value="">Velg underkategori</option>';
-  document.getElementById('f-ansvarlig').innerHTML=ansatte.map(a=>`<option>${a.navn}</option>`).join('');
+  oppdaterUnderkat();
+  const owner=document.getElementById('f-ansvarlig');owner.replaceChildren();ansatte.forEach(a=>addOption(owner,a.id,a.navn,a.id===innloggetId()));
   document.getElementById('modal-sak').classList.add('open');
 }
 function oppdaterUnderkat(){
   const sub=UNDER[document.getElementById('f-kat').value]||[];
-  document.getElementById('f-underkat').innerHTML='<option value="">Velg underkategori</option>'+sub.map(u=>`<option>${u}</option>`).join('');
+  const select=document.getElementById('f-underkat');select.replaceChildren();addOption(select,'','Velg underkategori');sub.forEach(u=>addOption(select,u,u));
 }
 function lagreSak(){
   const tittel=document.getElementById('f-tittel').value.trim();
   if(!tittel){alert('Fyll inn tittel');return}
+  const ownerId=document.getElementById('f-ansvarlig').value,owner=navnForId(ownerId);
   saker.unshift({
     id:document.getElementById('f-saksnr').value,tittel,
     kat:document.getElementById('f-kat').value||'Annet',
     underkat:document.getElementById('f-underkat').value,
-    status:'Ny',eier:document.getElementById('f-ansvarlig').value,
+    status:'Ny',eierId:ownerId,eier:owner,
     avd:document.getElementById('f-avdeling').value,
-    involverte:[],notat:'',venterpaSvar:{},
-    logg:[{hvem:'System',tid:tidNaa(),tekst:'Sak opprettet'}],dato:datoNaa()
+    involverte:[],involverteIds:[],notat:'',venterpaSvar:{},
+    frist:document.getElementById('f-frist').value,prioritet:document.getElementById('f-prioritet').value,
+    logg:[{hvem:'System',tid:tidNaa(),tekst:'Sak opprettet',mentions:[]}],dato:datoNaa()
   });
   sakTeller++;lagre();lukkModal();renderDashboard();
 }
@@ -716,8 +922,83 @@ function lagreAnsatt(){
   const st=document.getElementById('a-stilling').value.trim();
   if(!fn||!en){alert('Fyll inn fornavn og etternavn');return}
   ansatte.push({id:'a'+Date.now(),navn:fn+' '+en,stilling:st||'Ansatt'});
-  lagre();lukkModal();renderAnsatte();populerBrukerValg();
+  lagre();lukkModal();renderAnsatte();populerBrukerValg();populerOppgaveValg();
 }
+
+function populerOppgaveValg(){
+  const owner=document.getElementById('oppgave-ansvarlig'),caseSelect=document.getElementById('oppgave-sak');
+  const ownerValue=owner.value||innloggetId(),caseValue=caseSelect.value;
+  owner.replaceChildren();ansatte.forEach(a=>addOption(owner,a.id,a.navn,a.id===ownerValue));
+  caseSelect.replaceChildren();
+  saker.forEach(s=>addOption(caseSelect,s.id,`${s.id} · ${s.tittel}`,s.id===caseValue));
+}
+function opprettOppgave(){
+  const tekst=document.getElementById('oppgave-tekst').value.trim();if(!tekst){alert('Beskriv oppgaven');return}
+  const task={
+    id:`oppgave-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,tekst,
+    ansvarligId:document.getElementById('oppgave-ansvarlig').value,
+    frist:document.getElementById('oppgave-frist').value,status:'Åpen',
+    sakId:document.getElementById('oppgave-sak').value,
+    mentions:trekkMentions(tekst,mentionIdsByField['oppgave-tekst']||[]),logg:[]
+  };
+  if(!task.sakId){alert('Velg en sak for oppgaven');return}
+  if(task.sakId){
+    const sak=saker.find(s=>s.id===task.sakId);
+    if(sak)task.mentions=registrerMentions(sak,tekst,innloggetId(),mentionIdsByField['oppgave-tekst']||[]);
+  }
+  oppgaver.unshift(task);loggOppgave(task,innlogget(),'Oppgave opprettet');lagre();
+  document.getElementById('oppgave-tekst').value='';document.getElementById('oppgave-frist').value='';delete mentionIdsByField['oppgave-tekst'];
+  renderOppgaver();renderDashboard();
+}
+function loggOppgave(task,hvem,tekst){
+  const entry={hvem,tid:tidNaa(),tekst,mentions:[]};task.logg=task.logg||[];task.logg.push(entry);
+  const sak=saker.find(s=>s.id===task.sakId);
+  if(sak){sak.logg=sak.logg||[];sak.logg.push({...entry,tekst:'Oppgave «'+task.tekst+'»: '+tekst});if(aktivSak===sak)renderLogg()}
+}
+function renderOppgaver(){
+  const list=document.getElementById('oppgave-liste');if(!list)return;
+  const filter=document.getElementById('oppgave-filter')?.value||'open';
+  let visible=oppgaver;
+  if(filter==='open')visible=visible.filter(o=>o.status!=='Fullført');
+  if(filter==='mine')visible=visible.filter(o=>o.ansvarligId===innloggetId());
+  list.replaceChildren();
+  if(!visible.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Ingen oppgaver';list.append(empty);return}
+  visible.forEach(task=>{
+    const item=document.createElement('div');item.className='task-item'+(task.status==='Fullført'?' completed':'');
+    const main=document.createElement('div');main.className='task-main';
+    const title=document.createElement('div');title.className='task-title';appendMentionText(title,task.tekst,task.mentions||[]);
+    const meta=document.createElement('div');meta.className='task-meta';const related=saker.find(s=>s.id===task.sakId);
+    meta.textContent=`${related?related.id+' · '+related.tittel+' · ':''}${task.frist?'Frist '+task.frist+' · ':''}${navnForId(task.ansvarligId)||'Ingen ansvarlig'}`;
+    if(task.frist&&task.frist<datoNaa()&&task.status!=='Fullført')meta.classList.add('due-overdue');
+    else if(task.frist===datoNaa()&&task.status!=='Fullført')meta.classList.add('due-today');
+    main.append(title,meta);
+    const actions=document.createElement('div');actions.className='task-actions';
+    const status=document.createElement('select');status.className='field';status.setAttribute('aria-label','Oppgavestatus');
+    ['Åpen','Pågår','Fullført'].forEach(value=>addOption(status,value,value,value===task.status));
+    status.addEventListener('change',()=>oppdaterOppgave(task.id,'status',status.value));
+    const owner=document.createElement('select');owner.className='field';owner.setAttribute('aria-label','Oppgaveansvarlig');
+    ansatte.forEach(a=>addOption(owner,a.id,a.navn,a.id===task.ansvarligId));
+    owner.addEventListener('change',()=>oppdaterOppgave(task.id,'ansvarligId',owner.value));
+    const due=document.createElement('input');due.type='date';due.value=task.frist||'';due.setAttribute('aria-label','Oppgavefrist');
+    due.addEventListener('change',()=>oppdaterOppgave(task.id,'frist',due.value));
+    const complete=document.createElement('button');complete.type='button';complete.className='btn btn-sm';complete.textContent=task.status==='Fullført'?'Gjenåpne':'Fullfør';
+    complete.addEventListener('click',()=>oppdaterOppgave(task.id,'status',task.status==='Fullført'?'Åpen':'Fullført'));
+    actions.append(status,owner,due,complete);item.append(main,actions);list.append(item);
+  });
+}
+function oppdaterOppgave(id,field,value){
+  const task=oppgaver.find(o=>o.id===id);if(!task||task[field]===value)return;
+  const old=field==='ansvarligId'?(navnForId(task[field])||'Ingen'):(task[field]||'Ingen');
+  task[field]=value;
+  const label={status:'status',ansvarligId:'ansvarlig',frist:'frist'}[field],next=field==='ansvarligId'?(navnForId(value)||'Ingen'):(value||'Ingen');
+  loggOppgave(task,innlogget(),'Oppgave '+label+' endret fra "'+old+'" til "'+next+'"');
+  lagre();renderOppgaver();renderDashboard();
+}
+
+document.getElementById('opprett-oppgave').addEventListener('click',opprettOppgave);
+document.getElementById('oppgave-filter').addEventListener('change',renderOppgaver);
+document.getElementById('oppgave-tekst').addEventListener('input',e=>sjekkMention(e.target,'drop-oppgave'));
+document.getElementById('oppgave-tekst').addEventListener('keydown',e=>mentionKey(e,'drop-oppgave'));
 function lukkModal(){document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'))}
 document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)lukkModal()}));
 </script>
